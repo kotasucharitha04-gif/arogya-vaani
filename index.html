@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arogya Vaani - Voice Health Assistant</title>
+<style>
+body{font-family:Arial;text-align:center;background:#e8f5e9;padding:20px}
+h1{color:#1b5e20} .card{background:white;padding:15px;border-radius:15px;margin:10px;box-shadow:0 2px 8px #ccc}
+button{padding:15px 25px;font-size:18px;background:#2e7d32;color:white;border:none;border-radius:50px;margin:10px}
+select{padding:12px;font-size:17px;border-radius:10px}
+#output{font-size:18px;min-height:60px}
+</style>
+</head>
+<body>
+<h1>🩺 Arogya Vaani</h1>
+<p>AI Voice Healthcare Assistant for India</p>
+
+<label><b>Choose Language:</b></label><br><br>
+<select id="lang">
+<option value="te-IN">Telugu - తెలుగు</option>
+<option value="hi-IN">Hindi - हिन्दी</option>
+<option value="en-IN">English</option>
+<option value="ta-IN">Tamil - தமிழ்</option>
+<option value="kn-IN">Kannada - ಕನ್ನಡ</option>
+</select>
+<br>
+<button onclick="startListening()">🎤 Tap to Speak</button>
+<div class="card"><div id="output">Tap mic and say: "Book doctor appointment" or "Medicine reminder"</div></div>
+<div class="card" id="result">Your appointment / reminder will show here</div>
+
+<script>
+function speak(text){
+  let u = new SpeechSynthesisUtterance(text);
+  u.lang = document.getElementById('lang').value;
+  speechSynthesis.speak(u);
+}
+function startListening(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = new SR();
+  recognition.lang = document.getElementById('lang').value;
+  recognition.start();
+  document.getElementById('output').innerText = "Listening... Please speak";
+  recognition.onresult = function(e){
+    let text = e.results[0][0].transcript.toLowerCase();
+    document.getElementById('output').innerText = "You said: " + text;
+    handleCommand(text);
+  }
+}
+function handleCommand(text){
+  let res = document.getElementById('result');
+  let lang = document.getElementById('lang').value;
+
+  // Doctor Appointment in 5 languages
+  if(text.includes("book") || text.includes("doctor") || text.includes("appointment") ||
+     text.includes("డాక్టర్") || text.includes("டாக்டர்") || text.includes("ಡಾಕ್ಟರ್") || text.includes("डॉक्टर")){
+    res.innerHTML = "<b>✅ Appointment Booked</b><br>Dr. Priya - General Physician<br>Tomorrow, 10:00 AM<br>Tirupati Govt Hospital";
+    if(lang=="te-IN") speak("Me appointment Doctor Priya tho repu 10 gantalaki book ayyindi");
+    else if(lang=="ta-IN") speak("Ungal appointment Doctor Priya vidam naalai 10 mani ku book seiyappattulladhu");
+    else if(lang=="kn-IN") speak("Nimma appointment Doctor Priya jothe nale 10 gantege book agide");
+    else if(lang=="hi-IN") speak("Aapka appointment Doctor Priya ke saath kal subah 10 baje book ho gaya hai");
+    else speak("Your appointment is booked with Doctor Priya tomorrow at 10 AM");
+  }
+  // Medicine Reminder
+  else if(text.includes("medicine") || text.includes("tablet") || text.includes("remind") ||
+          text.includes("మందు") || text.includes("மருந்து") || text.includes("ಔಷಧ") || text.includes("दवा")){
+    res.innerHTML = "<b>💊 Medicine Reminder Set</b><br>Paracetamol - 1 tablet<br>Daily at 8 AM and 8 PM";
+    if(lang=="te-IN") speak("Medicine reminder set chesanu. Roju 8 gantalaki Paracetamol veyyandi");
+    else if(lang=="ta-IN") speak("Marundhu reminder set seidhu vitten. Dinamum 8 mani ku Paracetamol edukavum");
+    else if(lang=="kn-IN") speak("Medicine reminder set madidde. Prati dina 8 gantege Paracetamol tagolli");
+    else if(lang=="hi-IN") speak("Dava ka reminder set kar diya hai. Roz subah 8 baje Paracetamol lena hai");
+    else speak("Medicine reminder set. Paracetamol daily at 8 AM and 8 PM");
+  }
+  // Fever
+  else if(text.includes("fever") || text.includes("జ్వరం") || text.includes("காய்ச்சல்") || text.includes("ಜ್ವರ") || text.includes("बुखार")){
+    res.innerHTML = "<b>🤒 Fever Care</b><br>Drink more water, take rest. If fever above 102, please visit doctor.";
+    speak("For fever, drink more water and take rest.");
+  }
+  else {
+    res.innerHTML = "I heard you. Try saying: Book doctor appointment";
+    speak("Please say book doctor appointment or medicine reminder");
+  }
+}
+</script>
+</body>
+</html>
