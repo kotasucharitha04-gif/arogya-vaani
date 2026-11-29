@@ -2,7 +2,7 @@
 
 Voice-first healthcare for rural India. No typing, just speak.
 
-**Live Demo:** https://kotasucharitha04-git.github.io/arogya-vaani/
+**Live Demo:** https://kotasucharitha04-gif.github.io/arogya-vaani/
 
 ## Problem
 In rural India, many people cannot read English or type on a phone. They miss doctor appointments and forget medicines.
