@@ -7,13 +7,28 @@
 body{font-family:Arial;background:#e8f5e9;margin:0;padding:15px}
 h1{text-align:center;color:#2e7d32}
 .card{background:white;padding:15px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 8px #ccc}
-input,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px}
-button{width:100%;padding:12px;background:#2e7d32;color:white;border:none;border-radius:8px;font-size:16px}
+input,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:12px;background:#2e7d32;color:white;border:none;border-radius:8px;font-size:16px;margin-top:6px}
+.micBtn{background:#ff6f00;font-size:18px}
+.langBar{text-align:center;background:white;padding:10px;border-radius:12px;margin-bottom:15px}
+#voiceText{background:#fff3e0;padding:10px;border-radius:8px;margin-top:10px}
 </style>
 </head>
 <body>
 <h1>🩺 Arogya Vaani</h1>
 <p style="text-align:center">Rural Health Assistant for Villages</p>
+
+<div class="langBar">
+<b>🌐 Language:</b><br><br>
+<select id="lang" onchange="changeLang()">
+<option value="te-IN">తెలుగు - Telugu</option>
+<option value="hi-IN">हिंदी - Hindi</option>
+<option value="en-IN">English</option>
+<option value="ta-IN">தமிழ் - Tamil</option>
+</select>
+<button class="micBtn" onclick="startVoice()">🎤 Tap & Speak</button>
+<div id="voiceText">Tap mic and speak...</div>
+</div>
 
 <div class="card">
 <h2>📅 Book Appointment</h2>
@@ -41,20 +56,44 @@ button{width:100%;padding:12px;background:#2e7d32;color:white;border:none;border
 </div>
 
 <script>
-const API = "http://localhost:3000/api";
+const API = '/api';
+let currentLang = 'te-IN';
+function changeLang(){ currentLang = document.getElementById('lang').value; }
+function speakText(t){ let u=new SpeechSynthesisUtterance(t); u.lang=currentLang; speechSynthesis.speak(u); }
+function startVoice(){
+  let Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!Rec){ alert("Use Chrome browser for voice"); return; }
+  let rec = new Rec(); rec.lang = currentLang;
+  document.getElementById('voiceText').innerText = "🎧 Listening... Speak now...";
+  rec.start();
+  rec.onresult = function(e){
+    let said = e.results[0][0].transcript;
+    document.getElementById('voiceText').innerText = "You said: " + said;
+    let low = said.toLowerCase();
+    if(low.includes("priya")) document.getElementById('doctor').selectedIndex=0;
+    if(low.includes("ravi")) document.getElementById('doctor').selectedIndex=1;
+    if(low.includes("anitha")||low.includes("anita")) document.getElementById('doctor').selectedIndex=2;
+    if(low.includes("tablet")||low.includes("paracetamol")||low.includes("dolo")||low.includes("medicine")||low.includes("mandhu")){
+      document.getElementById('tablet').value = said; speakText("Tablet name filled");
+    } else {
+      document.getElementById('name').value = said; speakText("Name filled");
+    }
+  };
+  rec.onerror = function(){ document.getElementById('voiceText').innerText="Mic error. Allow mic permission."; };
+}
 async function book(){
   let data={name:name.value,phone:phone.value,doctor:doctor.value,date:date.value,time:time.value};
-  let r=await fetch(API+"/appointments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
-  let j=await r.json(); document.getElementById("msg1").innerText=j.message; load();
+  let r=await fetch(API+'/appointments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  let j=await r.json(); document.getElementById('msg1').innerText=j.message||'Booked!'; speakText("Appointment booked"); load();
 }
 async function remind(){
   let data={tablet:tablet.value,time:rtime.value,dose:dose.value};
-  let r=await fetch(API+"/reminders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
-  let j=await r.json(); document.getElementById("msg2").innerText=j.message;
+  let r=await fetch(API+'/reminders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  let j=await r.json(); document.getElementById('msg2').innerText=j.message||'Reminder Set!'; speakText("Reminder set");
 }
 async function load(){
-  let r=await fetch(API+"/appointments"); let d=await r.json();
-  document.getElementById("list").innerHTML=d.map(a=>`<p>✅ ${a.name} - ${a.doctor} on ${a.date} at ${a.time}</p>`).join("")||"No appointments yet";
+  let r=await fetch(API+'/appointments'); let j=await r.json();
+  document.getElementById('list').innerHTML = j.map(a=>`<p>✅ ${a.name} - ${a.doctor} - ${a.date} ${a.time}</p>`).join('') || 'No appointments yet';
 }
 load();
 </script>
