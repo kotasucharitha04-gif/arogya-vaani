@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Arogya Vaani - Rural Health</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;background:#e8f5e9;margin:0;padding:15px}
+h1{text-align:center;color:#2e7d32}
+.card{background:white;padding:15px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 8px #ccc}
+input,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px}
+button{width:100%;padding:12px;background:#2e7d32;color:white;border:none;border-radius:8px;font-size:16px}
+</style>
+</head>
+<body>
+<h1>🩺 Arogya Vaani</h1>
+<p style="text-align:center">Rural Health Assistant for Villages</p>
+
+<div class="card">
+<h2>📅 Book Appointment</h2>
+<input id="name" placeholder="Your Name">
+<input id="phone" placeholder="Phone Number">
+<select id="doctor"><option>Dr. Priya - General</option><option>Dr. Ravi - Child</option><option>Dr. Anitha - Women</option></select>
+<input id="date" type="date">
+<input id="time" type="time">
+<button onclick="book()">Book Appointment</button>
+<p id="msg1"></p>
+</div>
+
+<div class="card">
+<h2>💊 Medicine Reminder</h2>
+<input id="tablet" placeholder="Tablet Name ex: Paracetamol">
+<input id="rtime" type="time">
+<input id="dose" placeholder="Dose ex: 1 Tablet">
+<button onclick="remind()">Set Reminder</button>
+<p id="msg2"></p>
+</div>
+
+<div class="card">
+<h2>📋 Your Appointments</h2>
+<div id="list">Loading...</div>
+</div>
+
+<script>
+const API = "http://localhost:3000/api";
+async function book(){
+  let data={name:name.value,phone:phone.value,doctor:doctor.value,date:date.value,time:time.value};
+  let r=await fetch(API+"/appointments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  let j=await r.json(); document.getElementById("msg1").innerText=j.message; load();
+}
+async function remind(){
+  let data={tablet:tablet.value,time:rtime.value,dose:dose.value};
+  let r=await fetch(API+"/reminders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  let j=await r.json(); document.getElementById("msg2").innerText=j.message;
+}
+async function load(){
+  let r=await fetch(API+"/appointments"); let d=await r.json();
+  document.getElementById("list").innerHTML=d.map(a=>`<p>✅ ${a.name} - ${a.doctor} on ${a.date} at ${a.time}</p>`).join("")||"No appointments yet";
+}
+load();
+</script>
+</body>
+</html>
