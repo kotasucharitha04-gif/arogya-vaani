@@ -1,53 +1,42 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Arogya Vaani - Rural Health</title>
+<title>Arogya Vaani - Voice Only</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body{font-family:Arial;background:#e8f5e9;margin:0;padding:15px}
-h1{text-align:center;color:#2e7d32}
-.card{background:white;padding:15px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 8px #ccc}
-input,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-button{width:100%;padding:12px;background:#2e7d32;color:white;border:none;border-radius:8px;font-size:16px;margin-top:6px}
-.micBtn{background:#ff6f00;font-size:18px}
-.langBar{text-align:center;background:white;padding:10px;border-radius:12px;margin-bottom:15px}
-#voiceText{background:#fff3e0;padding:10px;border-radius:8px;margin-top:10px}
+body{font-family:Arial;background:#e8f5e9;margin:0;padding:15px;text-align:center}
+h1{color:#2e7d32}
+.card{background:white;padding:20px;border-radius:16px;margin-bottom:15px;box-shadow:0 2px 8px #ccc}
+select{width:100%;padding:12px;border-radius:10px;font-size:16px}
+.micBtn{width:160px;height:160px;border-radius:50%;background:#ff6f00;color:white;font-size:60px;border:none;box-shadow:0 5px 15px #999;margin:15px}
+.micBtn:active{background:#e65100}
+#talk{font-size:20px;background:#fff3e0;padding:15px;border-radius:12px;min-height:60px}
+#result{font-size:18px;text-align:left}
+.smallBtn{padding:12px;background:#2e7d32;color:white;border:none;border-radius:10px;font-size:16px;width:48%;margin:2px}
 </style>
 </head>
 <body>
 <h1>🩺 Arogya Vaani</h1>
-<p style="text-align:center">Rural Health Assistant for Villages</p>
+<p>🎤 Voice Only - No Typing Needed</p>
 
-<div class="langBar">
-<b>🌐 Language:</b><br><br>
-<select id="lang" onchange="changeLang()">
+<div class="card">
+<b>🌐 Language / భాష:</b><br><br>
+<select id="lang">
 <option value="te-IN">తెలుగు - Telugu</option>
 <option value="hi-IN">हिंदी - Hindi</option>
 <option value="en-IN">English</option>
 <option value="ta-IN">தமிழ் - Tamil</option>
 </select>
-<button class="micBtn" onclick="startVoice()">🎤 Tap & Speak</button>
-<div id="voiceText">Tap mic and speak...</div>
 </div>
 
 <div class="card">
-<h2>📅 Book Appointment</h2>
-<input id="name" placeholder="Your Name">
-<input id="phone" placeholder="Phone Number">
-<select id="doctor"><option>Dr. Priya - General</option><option>Dr. Ravi - Child</option><option>Dr. Anitha - Women</option></select>
-<input id="date" type="date">
-<input id="time" type="time">
-<button onclick="book()">Book Appointment</button>
-<p id="msg1"></p>
-</div>
-
-<div class="card">
-<h2>💊 Medicine Reminder</h2>
-<input id="tablet" placeholder="Tablet Name ex: Paracetamol">
-<input id="rtime" type="time">
-<input id="dose" placeholder="Dose ex: 1 Tablet">
-<button onclick="remind()">Set Reminder</button>
-<p id="msg2"></p>
+<h2>📅 Book Appointment by Voice</h2>
+<button class="micBtn" onclick="startBooking()">🎤</button>
+<p>Tap Mic to Start</p>
+<div id="talk">Tap mic and I will ask you step by step...</div>
+<div id="result"></div>
+<button class="smallBtn" onclick="startBooking()">🔁 Start Again</button>
+<button class="smallBtn" style="background:#1565c0" onclick="startReminderVoice()">💊 Medicine by Voice</button>
 </div>
 
 <div class="card">
@@ -56,44 +45,68 @@ button{width:100%;padding:12px;background:#2e7d32;color:white;border:none;border
 </div>
 
 <script>
-const API = '/api';
-let currentLang = 'te-IN';
-function changeLang(){ currentLang = document.getElementById('lang').value; }
-function speakText(t){ let u=new SpeechSynthesisUtterance(t); u.lang=currentLang; speechSynthesis.speak(u); }
-function startVoice(){
-  let Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!Rec){ alert("Use Chrome browser for voice"); return; }
-  let rec = new Rec(); rec.lang = currentLang;
-  document.getElementById('voiceText').innerText = "🎧 Listening... Speak now...";
-  rec.start();
-  rec.onresult = function(e){
-    let said = e.results[0][0].transcript;
-    document.getElementById('voiceText').innerText = "You said: " + said;
-    let low = said.toLowerCase();
-    if(low.includes("priya")) document.getElementById('doctor').selectedIndex=0;
-    if(low.includes("ravi")) document.getElementById('doctor').selectedIndex=1;
-    if(low.includes("anitha")||low.includes("anita")) document.getElementById('doctor').selectedIndex=2;
-    if(low.includes("tablet")||low.includes("paracetamol")||low.includes("dolo")||low.includes("medicine")||low.includes("mandhu")){
-      document.getElementById('tablet').value = said; speakText("Tablet name filled");
-    } else {
-      document.getElementById('name').value = said; speakText("Name filled");
-    }
-  };
-  rec.onerror = function(){ document.getElementById('voiceText').innerText="Mic error. Allow mic permission."; };
+const API='/api';
+let lang=()=>document.getElementById('lang').value;
+let data={};
+function speak(t){ return new Promise(res=>{ let u=new SpeechSynthesisUtterance(t); u.lang=lang(); u.onend=res; speechSynthesis.speak(u); }); }
+function listen(){
+  return new Promise((res,rej)=>{
+    let Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!Rec){ alert("Use Chrome"); rej(); return; }
+    let r=new Rec(); r.lang=lang(); r.start();
+    document.getElementById('talk').innerText="🎧 Listening... Speak now...";
+    r.onresult=e=>res(e.results[0][0].transcript);
+    r.onerror=()=>rej();
+  });
 }
-async function book(){
-  let data={name:name.value,phone:phone.value,doctor:doctor.value,date:date.value,time:time.value};
-  let r=await fetch(API+'/appointments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-  let j=await r.json(); document.getElementById('msg1').innerText=j.message||'Booked!'; speakText("Appointment booked"); load();
+async function ask(question, key){
+  await speak(question);
+  try{
+    let ans=await listen();
+    data[key]=ans;
+    document.getElementById('result').innerHTML+=`<p><b>${key}:</b> ${ans}</p>`;
+    document.getElementById('talk').innerText="You said: "+ans;
+    return ans;
+  }catch{ await speak("I did not hear, please try again"); return await ask(question,key); }
 }
-async function remind(){
-  let data={tablet:tablet.value,time:rtime.value,dose:dose.value};
-  let r=await fetch(API+'/reminders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-  let j=await r.json(); document.getElementById('msg2').innerText=j.message||'Reminder Set!'; speakText("Reminder set");
+async function startBooking(){
+  data={}; document.getElementById('result').innerHTML="";
+  let L=lang();
+  let q = L=='te-IN' ? ["Mee peru cheppandi","Mee phone number cheppandi","E doctor kavali? Priya, Ravi, Anitha","E roju date cheppandi?","Time cheppandi?"] :
+          L=='hi-IN' ? ["Aapka naam bataiye","Phone number bataiye","Kaun se doctor chahiye? Priya, Ravi, Anitha","Date bataiye","Time bataiye"] :
+          L=='ta-IN' ? ["Ungal peyar sollungal","Phone number sollungal","Endha doctor venum? Priya, Ravi, Anitha","Date sollungal","Time sollungal"] :
+          ["What is your name?","What is your phone number?","Which doctor? Priya, Ravi, Anitha","What date?","What time?"];
+  await ask(q[0],'Name');
+  await ask(q[1],'Phone');
+  let d=await ask(q[2],'Doctor');
+  if(d.toLowerCase().includes('ravi')) data.Doctor='Dr. Ravi - Child';
+  else if(d.toLowerCase().includes('anitha')||d.toLowerCase().includes('anita')) data.Doctor='Dr. Anitha - Women';
+  else data.Doctor='Dr. Priya - General';
+  await ask(q[3],'Date');
+  await ask(q[4],'Time');
+  let confirmQ = L=='te-IN' ? "Book cheyala? Yes ani cheppandi" : L=='hi-IN' ? "Book kar du? Yes boliye" : L=='ta-IN' ? "Book seiyattuma? Yes sollungal" : "Should I book? Say Yes";
+  let c=await ask(confirmQ,'Confirm');
+  if(c.toLowerCase().includes('yes')||c.toLowerCase().includes('avunu')||c.toLowerCase().includes('haan')||c.toLowerCase().includes('aama')){
+    await fetch(API+'/appointments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.Name,phone:data.Phone,doctor:data.Doctor,date:data.Date,time:data.Time})});
+    await speak(L=='te-IN'?"Appointment book ayyindi":"Appointment booked successfully");
+    document.getElementById('talk').innerText="✅ Appointment Booked!";
+    load();
+  } else { await speak("Cancelled"); }
+}
+async function startReminderVoice(){
+  document.getElementById('result').innerHTML="";
+  let L=lang();
+  await speak(L=='te-IN'?"Tablet peru cheppandi":L=='hi-IN'?"Dawai ka naam bataiye":L=='ta-IN'?"Tablet peyar sollungal":"Tablet name please");
+  let t=await listen();
+  await speak(L=='te-IN'?"Time cheppandi":"Time bataiye");
+  let tm=await listen();
+  await fetch(API+'/reminders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tablet:t,time:tm,dose:'1 Tablet'})});
+  await speak("Reminder set");
+  document.getElementById('talk').innerText="✅ Reminder Set: "+t;
 }
 async function load(){
   let r=await fetch(API+'/appointments'); let j=await r.json();
-  document.getElementById('list').innerHTML = j.map(a=>`<p>✅ ${a.name} - ${a.doctor} - ${a.date} ${a.time}</p>`).join('') || 'No appointments yet';
+  document.getElementById('list').innerHTML=j.map(a=>`<p>✅ ${a.name} - ${a.doctor} - ${a.date} ${a.time}</p>`).join('')||'No appointments yet';
 }
 load();
 </script>
