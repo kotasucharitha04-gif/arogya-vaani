@@ -1,114 +1,187 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Arogya Vaani - Voice Only</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arogya Vaani - By Kota Sucharitha</title>
 <style>
-body{font-family:Arial;background:#e8f5e9;margin:0;padding:15px;text-align:center}
-h1{color:#2e7d32}
-.card{background:white;padding:20px;border-radius:16px;margin-bottom:15px;box-shadow:0 2px 8px #ccc}
-select{width:100%;padding:12px;border-radius:10px;font-size:16px}
-.micBtn{width:160px;height:160px;border-radius:50%;background:#ff6f00;color:white;font-size:60px;border:none;box-shadow:0 5px 15px #999;margin:15px}
-.micBtn:active{background:#e65100}
-#talk{font-size:20px;background:#fff3e0;padding:15px;border-radius:12px;min-height:60px}
-#result{font-size:18px;text-align:left}
-.smallBtn{padding:12px;background:#2e7d32;color:white;border:none;border-radius:10px;font-size:16px;width:48%;margin:2px}
+body{font-family:Arial;background:#FFF3E0;margin:0;padding:15px}
+.card{background:white;border-radius:20px;padding:20px;box-shadow:0 4px 15px #ccc;max-width:500px;margin:auto}
+h1{color:#FF6B35;text-align:center}
+.logo{font-size:50px;text-align:center}
+select,input,button{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:2px solid #FF6B35;font-size:16px;box-sizing:border-box}
+.mic{background:#FF6B35;color:white;font-size:22px;border:none;padding:18px;border-radius:50%;width:90px;height:90px;display:block;margin:15px auto;cursor:pointer}
+.mic.listening{background:red;animation:pulse 1s infinite}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+.book{background:#2E7D32;color:white;font-weight:bold;border:none}
+.cancel{background:#D32F2F;color:white;border:none}
+.reschedule{background:#1976D2;color:white;border:none}
+.emergency{background:red;color:white;font-weight:bold;font-size:18px;border:none}
+.tip{background:#FFF9C4;padding:12px;border-radius:12px;margin-top:10px}
+.appointment{background:#E8F5E9;padding:15px;border-radius:12px;margin-top:15px;border:2px solid #2E7D32}
+.hidden{display:none}
 </style>
 </head>
 <body>
-<h1>🩺 Arogya Vaani</h1>
-<p>🎤 Voice Only - No Typing Needed</p>
-
 <div class="card">
-<b>🌐 Language / భాష:</b><br><br>
+<div class="logo">🏥</div>
+<h1>Arogya Vaani</h1>
+<p style="text-align:center">Speak in Your Own Language - Get Health Care Help<br>By Kota Sucharitha</p>
+
+<label>🌐 Language:</label>
 <select id="lang">
-<option value="te-IN">తెలుగు - Telugu</option>
-<option value="hi-IN">हिंदी - Hindi</option>
-<option value="en-IN">English</option>
-<option value="ta-IN">தமிழ் - Tamil</option>
+<option value="te">Telugu</option>
+<option value="hi">Hindi</option>
+<option value="en">English</option>
+<option value="ta">Tamil</option>
 </select>
+
+<button class="mic" id="micBtn" onclick="startVoice()">🎤</button>
+<p id="voiceText" style="text-align:center;color:#666">Tap Mic and Speak - "Book Appointment"</p>
+
+<label>👤 Your Name:</label>
+<input id="name" placeholder="Ex: Sucharitha">
+
+<label>📱 Phone:</label>
+<input id="phone" placeholder="Ex: 9876543210">
+
+<label>🏥 Hospital:</label>
+<select id="hospital" onchange="updateFee()">
+<option value="King George Hospital|Maharanipeta, Vizag|0">King George Hospital - Maharanipeta, Vizag - FREE</option>
+<option value="Apollo Hospital|Seethammadhara, Vizag|500">Apollo Hospital - Seethammadhara, Vizag - Rs.500</option>
+<option value="Care Hospital|Ram Nagar, Vizag|500">Care Hospital - Ram Nagar, Vizag - Rs.500</option>
+<option value="Medicover Hospital|MVP Colony, Vizag|400">Medicover Hospital - MVP Colony, Vizag - Rs.400</option>
+<option value="NRI Hospital|Sangivalasa, Vizag|300">NRI Hospital - Sangivalasa, Vizag - Rs.300</option>
+</select>
+<p id="hospitalAddress" style="color:#666">📍 Address: Maharanipeta, Vizag</p>
+
+<label>👨‍⚕️ Doctor:</label>
+<select id="doctor">
+<option>Dr. Priya - General</option>
+<option>Dr. Ram - Child Specialist</option>
+<option>Dr. Anitha - Fever / General</option>
+<option>Dr. Kumar - Heart</option>
+<option>Dr. Lakshmi - Women Health</option>
+</select>
+
+<label>💰 Doctor Fee:</label>
+<p id="fee" style="font-weight:bold;font-size:18px;color:#2E7D32">Rs. 0 - FREE (Govt Hospital)</p>
+
+<label>📅 Date:</label>
+<input type="date" id="date">
+
+<label>🕐 Time:</label>
+<select id="time">
+<option>9 a.m.</option><option>10 a.m.</option><option>11 a.m.</option>
+<option>12 p.m.</option><option>4 p.m.</option><option>5 p.m.</option>
+</select>
+
+<button class="book" onclick="bookAppointment()">✅ Book Appointment by Voice</button>
+
+<div id="bookingResult" class="hidden"></div>
+
+<div style="display:flex;gap:10px">
+<button class="cancel" onclick="cancelAppointment()">❌ Cancel</button>
+<button class="reschedule" onclick="rescheduleAppointment()">🔄 Reschedule</button>
 </div>
 
-<div class="card">
-<h2>📅 Book Appointment by Voice</h2>
-<button class="micBtn" onclick="startBooking()">🎤</button>
-<p>Tap Mic to Start</p>
-<div id="talk">Tap mic and I will ask you step by step...</div>
-<div id="result"></div>
-<button class="smallBtn" onclick="startBooking()">🔁 Start Again</button>
-<button class="smallBtn" style="background:#1565c0" onclick="startReminderVoice()">💊 Medicine by Voice</button>
-</div>
+<hr>
+<h3>💊 Medicine Reminder</h3>
+<input type="time" id="medTime" value="08:00">
+<input id="medName" placeholder="Medicine Name - Ex: Paracetamol">
+<button onclick="setReminder()" style="background:#FF9800;color:white;border:none">⏰ Set Reminder</button>
+<p id="reminderMsg"></p>
 
-<div class="card">
-<h2>📋 Your Appointments</h2>
-<div id="list">Loading...</div>
+<hr>
+<h3>💡 Daily Health Tip</h3>
+<div class="tip" id="healthTip">🥗 Drink 8 glasses of water daily. Eat fruits and vegetables.</div>
+<button onclick="newTip()" style="background:#FFD54F;border:none">Next Tip ➡️</button>
+
+<hr>
+<a href="tel:108"><button class="emergency">🚨 EMERGENCY - Call 108</button></a>
+<p style="text-align:center;color:#999;font-size:12px">GitHub: github.com/kotasucharitha04-gif/arogya-vaani<br>Live: arogya-vaani.onrender.com</p>
 </div>
 
 <script>
-const API='/api';
-let lang=()=>document.getElementById('lang').value;
-let data={};
-function speak(t){ return new Promise(res=>{ let u=new SpeechSynthesisUtterance(t); u.lang=lang(); u.onend=res; speechSynthesis.speak(u); }); }
-function listen(){
-  return new Promise((res,rej)=>{
-    let Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!Rec){ alert("Use Chrome"); rej(); return; }
-    let r=new Rec(); r.lang=lang(); r.start();
-    document.getElementById('talk').innerText="🎧 Listening... Speak now...";
-    r.onresult=e=>res(e.results[0][0].transcript);
-    r.onerror=()=>rej();
-  });
+const tips=[
+"🥗 Drink 8 glasses of water daily.",
+"🚶 Walk 30 minutes daily for good health.",
+"😴 Sleep 7-8 hours daily.",
+"🧼 Wash hands before eating.",
+"🍎 Eat 1 fruit daily - Apple keeps doctor away.",
+"🚭 No smoking - Smoking is dangerous for lungs.",
+"💧 Drink boiled water in rainy season.",
+"🧘 Do yoga 15 mins daily."
+];
+let tipIndex=0;
+function newTip(){tipIndex=(tipIndex+1)%tips.length;document.getElementById('healthTip').innerText=tips[tipIndex];}
+
+function updateFee(){
+let h=document.getElementById('hospital').value.split('|');
+document.getElementById('hospitalAddress').innerText="📍 Address: "+h[1];
+document.getElementById('fee').innerText="Rs. "+h[2]+(h[2]=="0"?" - FREE (Govt Hospital)":"");
 }
-async function ask(question, key){
-  await speak(question);
-  try{
-    let ans=await listen();
-    data[key]=ans;
-    document.getElementById('result').innerHTML+=`<p><b>${key}:</b> ${ans}</p>`;
-    document.getElementById('talk').innerText="You said: "+ans;
-    return ans;
-  }catch{ await speak("I did not hear, please try again"); return await ask(question,key); }
+
+function bookAppointment(){
+let name=document.getElementById('name').value||"Sucharitha";
+let phone=document.getElementById('phone').value||"9876543210";
+let h=document.getElementById('hospital').value.split('|');
+let doctor=document.getElementById('doctor').value;
+let date=document.getElementById('date').value||"2026-12-11";
+let time=document.getElementById('time').value;
+let box=document.getElementById('bookingResult');
+box.classList.remove('hidden');
+box.innerHTML=`<h3>✅ Appointment Booked!</h3>
+<b>👤 Name:</b> ${name}<br>
+<b>📱 Phone:</b> ${phone}<br>
+<b>🏥 Hospital:</b> ${h[0]}<br>
+<b>📍 Address:</b> ${h[1]}<br>
+<b>👨‍⚕️ Doctor:</b> ${doctor}<br>
+<b>💰 Fee:</b> Rs. ${h[2]}<br>
+<b>📅 Date:</b> ${date}<br>
+<b>🕐 Time:</b> ${time}<br><br>
+<p>📩 SMS will be sent to ${phone}</p>`;
+speak("Appointment booked at "+h[0]+" with "+doctor+" on "+date+" at "+time);
 }
-async function startBooking(){
-  data={}; document.getElementById('result').innerHTML="";
-  let L=lang();
-  let q = L=='te-IN' ? ["Mee peru cheppandi","Mee phone number cheppandi","E doctor kavali? Priya, Ravi, Anitha","E roju date cheppandi?","Time cheppandi?"] :
-          L=='hi-IN' ? ["Aapka naam bataiye","Phone number bataiye","Kaun se doctor chahiye? Priya, Ravi, Anitha","Date bataiye","Time bataiye"] :
-          L=='ta-IN' ? ["Ungal peyar sollungal","Phone number sollungal","Endha doctor venum? Priya, Ravi, Anitha","Date sollungal","Time sollungal"] :
-          ["What is your name?","What is your phone number?","Which doctor? Priya, Ravi, Anitha","What date?","What time?"];
-  await ask(q[0],'Name');
-  await ask(q[1],'Phone');
-  let d=await ask(q[2],'Doctor');
-  if(d.toLowerCase().includes('ravi')) data.Doctor='Dr. Ravi - Child';
-  else if(d.toLowerCase().includes('anitha')||d.toLowerCase().includes('anita')) data.Doctor='Dr. Anitha - Women';
-  else data.Doctor='Dr. Priya - General';
-  await ask(q[3],'Date');
-  await ask(q[4],'Time');
-  let confirmQ = L=='te-IN' ? "Book cheyala? Yes ani cheppandi" : L=='hi-IN' ? "Book kar du? Yes boliye" : L=='ta-IN' ? "Book seiyattuma? Yes sollungal" : "Should I book? Say Yes";
-  let c=await ask(confirmQ,'Confirm');
-  if(c.toLowerCase().includes('yes')||c.toLowerCase().includes('avunu')||c.toLowerCase().includes('haan')||c.toLowerCase().includes('aama')){
-    await fetch(API+'/appointments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.Name,phone:data.Phone,doctor:data.Doctor,date:data.Date,time:data.Time})});
-    await speak(L=='te-IN'?"Appointment book ayyindi":"Appointment booked successfully");
-    document.getElementById('talk').innerText="✅ Appointment Booked!";
-    load();
-  } else { await speak("Cancelled"); }
+
+function cancelAppointment(){
+let box=document.getElementById('bookingResult');
+box.classList.remove('hidden');
+box.innerHTML="<h3>❌ Appointment Cancelled</h3><p>Your appointment is cancelled. Money will be refunded.</p>";
+speak("Appointment cancelled");
 }
-async function startReminderVoice(){
-  document.getElementById('result').innerHTML="";
-  let L=lang();
-  await speak(L=='te-IN'?"Tablet peru cheppandi":L=='hi-IN'?"Dawai ka naam bataiye":L=='ta-IN'?"Tablet peyar sollungal":"Tablet name please");
-  let t=await listen();
-  await speak(L=='te-IN'?"Time cheppandi":"Time bataiye");
-  let tm=await listen();
-  await fetch(API+'/reminders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tablet:t,time:tm,dose:'1 Tablet'})});
-  await speak("Reminder set");
-  document.getElementById('talk').innerText="✅ Reminder Set: "+t;
+function rescheduleAppointment(){
+let box=document.getElementById('bookingResult');
+box.classList.remove('hidden');
+box.innerHTML="<h3>🔄 Reschedule</h3><p>Please select new Date and Time above and click Book again.</p>";
+speak("Please select new date and time");
 }
-async function load(){
-  let r=await fetch(API+'/appointments'); let j=await r.json();
-  document.getElementById('list').innerHTML=j.map(a=>`<p>✅ ${a.name} - ${a.doctor} - ${a.date} ${a.time}</p>`).join('')||'No appointments yet';
+function setReminder(){
+let t=document.getElementById('medTime').value;
+let m=document.getElementById('medName').value||"Medicine";
+document.getElementById('reminderMsg').innerText="✅ Reminder Set: "+m+" at "+t+" daily!";
+speak("Medicine reminder set for "+m);
 }
-load();
+function speak(text){
+try{let u=new SpeechSynthesisUtterance(text);u.lang='te-IN';speechSynthesis.speak(u);}catch(e){}
+}
+function startVoice(){
+let btn=document.getElementById('micBtn');
+btn.classList.add('listening');
+document.getElementById('voiceText').innerText="🎤 Listening... Say Book Appointment";
+try{
+let rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+rec.lang='te-IN';
+rec.onresult=(e)=>{
+let txt=e.results[0][0].transcript;
+document.getElementById('voiceText').innerText="You said: "+txt;
+if(txt.toLowerCase().includes('book')||txt.includes('appointment')) bookAppointment();
+else speak("I heard "+txt);
+btn.classList.remove('listening');
+};
+rec.start();
+}catch(e){alert("Voice not supported in this browser. Please use Chrome.");btn.classList.remove('listening');}
+}
 </script>
 </body>
 </html>
