@@ -117,7 +117,6 @@ function listen(){
     let text = e.results[0][0].transcript.trim();
     document.getElementById('heard').innerText = text;
     let t = text.toLowerCase();
-    // FIRST CHECK - Hospital / Doctor words - NEVER TYPE THEM IN NAME BOX!
     if(t.includes("apollo") || t.includes("అపోలో") || t.includes("अपोलो") || t.includes("அப்போலோ")){ setH("Apollo"); return; }
     if(t.includes("care") || t.includes("కేర్") || t.includes("केयर") || t.includes("கேர்")){ setH("Care"); return; }
     if(t.includes("medicover") || t.includes("medico") || t.includes("మెడికవర్") || t.includes("மெடிகோவர்")){ setH("Medicover"); return; }
@@ -128,7 +127,6 @@ function listen(){
     if(t.includes("suresh") || t.includes("సురేష్") || t.includes("सुरेश") || t.includes("சுரேஷ்")){ setD("Suresh"); return; }
     if(t.includes("lakshmi") || t.includes("లక్ష్మి") || t.includes("लक्ष्मी") || t.includes("லட்சுமி")){ setD("Lakshmi"); return; }
     if(t.includes("anitha") || t.includes("anita") || t.includes("అనిత") || t.includes("அனிதா")){ setD("Anitha"); return; }
-    // ONLY IF NOT HOSPITAL/DOCTOR - THEN TYPE IN NAME/PHONE
     if(active === 'name'){
       document.getElementById('name').value = text;
       speak(TEXT[getLang()].savedName + " " + text);
@@ -139,9 +137,6 @@ function listen(){
       let digits = fixed.replace(/[^0-9]/g,'');
       if(digits) document.getElementById('phone').value = digits;
       speak(TEXT[getLang()].savedPhone + " " + digits);
-    }
-    else if(active === 'hospital' || active === 'doctor'){
-      speak(TEXT[getLang()].hospital);
     }
   };
   r.start();
