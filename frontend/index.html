@@ -1,201 +1,221 @@
-# Arogya Vaani - FINAL CORRECT CODE - By Kota Sucharitha
-# This code WILL change Hospital + Doctor correctly
-
-from flask import Flask, render_template_string, request, jsonify, session
-import re
-
+# ============================================
+# AROGYA VAANI - FINAL CODE - Kota Sucharitha
+# NO DEFAULT - TYPES ONLY WHAT YOU SAY
+# CHANGES WHENEVER YOU SAY
+# ============================================
+from flask import Flask, render_template_string
 app = Flask(__name__)
-app.secret_key = "arogya-vaani-final-2026"
 
-# ===== HOSPITALS - Vizag =====
-HOSPITALS = {
-    "kgh": {"name": "King George Hospital", "place": "Maharanipeta", "fee": "FREE"},
-    "king george": {"name": "King George Hospital", "place": "Maharanipeta", "fee": "FREE"},
-    "king": {"name": "King George Hospital", "place": "Maharanipeta", "fee": "FREE"},
-    "apollo": {"name": "Apollo Hospital", "place": "Seethammadhara", "fee": "Rs.500"},
-    "apolo": {"name": "Apollo Hospital", "place": "Seethammadhara", "fee": "Rs.500"},
-    "care": {"name": "Care Hospital", "place": "Ram Nagar", "fee": "Rs.500"},
-    "medicover": {"name": "Medicover Hospital", "place": "MVP Colony", "fee": "Rs.400"},
-    "medico": {"name": "Medicover Hospital", "place": "MVP Colony", "fee": "Rs.400"},
-    "nri": {"name": "NRI Hospital", "place": "Sangivalasa", "fee": "Rs.300"},
-}
-
-# ===== DOCTORS =====
-DOCTORS = {
-    "priya": "Dr. Priya - General Physician",
-    "ravi": "Dr. Ravi - General Physician",
-    "suresh": "Dr. Suresh - Cardiologist",
-    "lakshmi": "Dr. Lakshmi - Pediatrician",
-    "anitha": "Dr. Anitha - Gynecologist",
-    "anita": "Dr. Anitha - Gynecologist",
-    "kumar": "Dr. Kumar - Orthopedic",
-    "divya": "Dr. Divya - Dermatologist",
-}
-
-# ===== SMART MATCHING - THIS IS THE FIX =====
-def clean_text(text):
-    # Remove doctor, hospital, extra words, make lower
-    text = text.lower().strip()
-    text = text.replace("doctor", " ").replace("dr.", " ").replace("dr", " ")
-    text = text.replace("hospital", " ").replace("hospitalu", " ")
-    text = re.sub(r'[^a-z ]', ' ', text)
-    text = re.sub(r'\s+', ' ', text)
-    return text
-
-def find_hospital(raw_text):
-    t = clean_text(raw_text)
-    # Check longest names first - so "king george" before "king"
-    for key in sorted(HOSPITALS.keys(), key=len, reverse=True):
-        if key in t:
-            return HOSPITALS[key]
-    return None
-
-def find_doctor(raw_text):
-    t = clean_text(raw_text)
-    for key, value in DOCTORS.items():
-        if key in t:
-            return value
-    return None
-
-def get_booking():
-    if "booking" not in session:
-        session["booking"] = {"name": "", "phone": "", "hospital": None, "doctor": "", "step": "name"}
-    return session["booking"]
-
-# ===== HOME PAGE =====
 HTML = """
 <!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arogya Vaani</title>
 <style>
-body{font-family:Arial;background:#FFF3E0;margin:0;padding:15px}
-.box{background:white;border-radius:20px;padding:20px;max-width:600px;margin:auto;box-shadow:0 4px 20px #ccc}
-h1{color:#FF6B35;text-align:center}
-select,button{width:100%;padding:15px;font-size:18px;margin:8px 0;border-radius:12px;border:2px solid #FF6B35}
-button{background:#FF6B35;color:white;font-weight:bold;border:none}
-.mic{background:#2E7D32;font-size:22px}
-.card{background:#E8F5E9;border-radius:12px;padding:15px;margin:10px 0}
-.hosp{background:#E3F2FD;border-radius:12px;padding:12px;margin:5px 0}
-.red{background:#D32F2F}
+body{font-family:Arial;background:#FFF3E0;margin:0;padding:12px}
+.box{background:white;border-radius:20px;padding:18px;max-width:620px;margin:auto}
+h1{color:#FF6B35;text-align:center;margin:5px}
+select,input{width:100%;padding:14px;font-size:18px;margin:7px 0;border-radius:12px;border:2px solid #ccc;box-sizing:border-box}
+select:focus,input:focus{border-color:#FF6B35;outline:none;background:#FFF3E0}
+button{width:100%;padding:15px;font-size:19px;margin:7px 0;border-radius:12px;border:none;font-weight:bold;cursor:pointer}
+.mic{background:#2E7D32;color:white;font-size:22px}
+.orange{background:#FF6B35;color:white}
+.red{background:#D32F2F;color:white}
+.grey{background:#eee}
+.card{background:#E8F5E9;border-radius:12px;padding:12px;margin:10px 0}
+.active{border:3px solid #FF6B35 !important;background:#FFF3E0}
+label{font-weight:bold}
 </style></head>
 <body><div class="box">
 <h1>🏥 Arogya Vaani</h1>
-<p style="text-align:center">Voice Health Assistant - No Typing, Only Speak!</p>
+<p style="text-align:center">Tap a box, then Tap Mic and Speak.<br>It will type ONLY in that box!</p>
 
-<label>Select Language:</label>
-<select id="lang"><option value="te-IN">Telugu</option><option value="hi-IN">Hindi</option><option value="en-IN">English</option><option value="ta-IN">Tamil</option></select>
+<label>🌐 Language:</label>
+<select id="lang">
+<option value="te-IN">Telugu</option>
+<option value="hi-IN">Hindi</option>
+<option value="en-IN">English</option>
+<option value="ta-IN">Tamil</option>
+</select>
 
-<div class="card"><b>🤖 App:</b> <span id="appMsg">Namaste! What is your name?</span></div>
-<div class="card"><b>📋 Your Booking:</b><br>
-Name: <b id="bName">-</b><br>
-Phone: <b id="bPhone">-</b><br>
-Hospital: <b id="bHosp" style="color:blue">-</b><br>
-Doctor: <b id="bDoc" style="color:green">-</b><br>
-</div>
+<div class="card"><b>🤖 App:</b> <span id="appMsg">Tap Name box, then Tap Mic, say your name</span></div>
+<div style="text-align:center">You said: <b id="heard" style="color:blue">-</b></div>
+
+<label>1. Your Name:</label>
+<input id="name" placeholder="Tap here, then speak name" onclick="setActive('name')" />
+
+<label>2. Phone Number:</label>
+<input id="phone" placeholder="Tap here, then speak phone" onclick="setActive('phone')" />
+
+<label>3. Hospital - NO DEFAULT - Empty:</label>
+<select id="hospital" onclick="setActive('hospital')">
+<option value="">-- Select / Speak Hospital --</option>
+<option value="King George Hospital - Maharanipeta - FREE">King George Hospital - Maharanipeta - FREE</option>
+<option value="Apollo Hospital - Seethammadhara - Rs.500">Apollo Hospital - Seethammadhara - Rs.500</option>
+<option value="Care Hospital - Ram Nagar - Rs.500">Care Hospital - Ram Nagar - Rs.500</option>
+<option value="Medicover Hospital - MVP Colony - Rs.400">Medicover Hospital - MVP Colony - Rs.400</option>
+<option value="NRI Hospital - Sangivalasa - Rs.300">NRI Hospital - Sangivalasa - Rs.300</option>
+</select>
+
+<label>4. Doctor - NO DEFAULT - Empty:</label>
+<select id="doctor" onclick="setActive('doctor')">
+<option value="">-- Select / Speak Doctor --</option>
+<option value="Dr. Priya - General">Dr. Priya - General</option>
+<option value="Dr. Ravi - General">Dr. Ravi - General</option>
+<option value="Dr. Suresh - Cardiologist">Dr. Suresh - Cardiologist</option>
+<option value="Dr. Lakshmi - Pediatrician">Dr. Lakshmi - Pediatrician</option>
+<option value="Dr. Anitha - Gynecologist">Dr. Anitha - Gynecologist</option>
+</select>
 
 <button class="mic" onclick="listen()">🎤 TAP TO SPEAK</button>
-<p style="text-align:center">You said: <b id="heard">-</b></p>
-<button onclick="resetAll()">🔄 Start Again</button>
+<button class="orange" onclick="book()">✅ BOOK APPOINTMENT</button>
+<button class="grey" onclick="clearAll()">🔄 CLEAR ALL - Start Again</button>
 
-<h3>🏥 Hospitals in Vizag:</h3>
-<div class="hosp">King George - Maharanipeta - FREE</div>
-<div class="hosp">Apollo - Seethammadhara - Rs.500</div>
-<div class="hosp">Care - Ram Nagar - Rs.500</div>
-<div class="hosp">Medicover - MVP Colony - Rs.400</div>
-<div class="hosp">NRI - Sangivalasa - Rs.300</div>
+<h3>🏥 Quick Tap - Hospital Change Anytime:</h3>
+<button onclick="setHospitalDirect('Apollo')">Apollo</button>
+<button onclick="setHospitalDirect('Care')">Care</button>
+<button onclick="setHospitalDirect('Medicover')">Medicover</button>
+<button onclick="setHospitalDirect('King George')">King George</button>
+<button onclick="setHospitalDirect('NRI')">NRI</button>
+
+<h3>👨‍⚕️ Quick Tap - Doctor Change Anytime:</h3>
+<button onclick="setDoctorDirect('Priya')">Dr. Priya</button>
+<button onclick="setDoctorDirect('Ravi')">Dr. Ravi</button>
+<button onclick="setDoctorDirect('Suresh')">Dr. Suresh</button>
 
 <button class="red" onclick="alert('Calling 108...')">🚨 EMERGENCY 108</button>
 <button onclick="alert('Medicine Reminder Set!')">💊 Medicine Reminder</button>
+<button onclick="alert('Drink water, eat healthy, walk daily')">💡 Health Tips</button>
 </div>
 
 <script>
-let step = "name";
+let activeField = 'name';
+document.getElementById('name').classList.add('active');
+
+function setActive(id){
+  activeField = id;
+  ['name','phone','hospital','doctor'].forEach(f=>{
+    document.getElementById(f).classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+  document.getElementById('appMsg').innerText = "Now speak for " + id;
+}
+
 function speak(t){
   let u = new SpeechSynthesisUtterance(t);
   u.lang = document.getElementById('lang').value;
   speechSynthesis.speak(u);
   document.getElementById('appMsg').innerText = t;
 }
+
+// ===== SMART FIND - Telugu + Hindi + English =====
+function findHospital(text){
+  let t = text.toLowerCase();
+  if(t.includes("అపోలో")||t.includes("apollo")||t.includes("apolo")||t.includes("अपोलो")) return "Apollo";
+  if(t.includes("కేర్")||t.includes("care")||t.includes("केयर")) return "Care";
+  if(t.includes("మెడికవర్")||t.includes("medicover")||t.includes("medico")||t.includes("मेडिकवर")) return "Medicover";
+  if(t.includes("కింగ్")||t.includes("king george")||t.includes("kgh")||t.includes("king")) return "King George";
+  if(t.includes("ఎన్ఆర్ఐ")||t.includes("nri")) return "NRI";
+  return null;
+}
+function findDoctor(text){
+  let t = text.toLowerCase();
+  if(t.includes("ప్రియ")||t.includes("priya")||t.includes("प्रिया")) return "Priya";
+  if(t.includes("రవి")||t.includes("ravi")||t.includes("रवि")) return "Ravi";
+  if(t.includes("సురేష్")||t.includes("suresh")) return "Suresh";
+  if(t.includes("లక్ష్మి")||t.includes("lakshmi")) return "Lakshmi";
+  if(t.includes("అనిత")||t.includes("anitha")||t.includes("anita")) return "Anitha";
+  return null;
+}
+
+function setHospitalDirect(keyword){
+  let sel = document.getElementById('hospital');
+  for(let o of sel.options){
+    if(o.text.toLowerCase().includes(keyword.toLowerCase())){
+      sel.value = o.value;
+      speak("Hospital changed to " + o.text);
+      return;
+    }
+  }
+}
+function setDoctorDirect(keyword){
+  let sel = document.getElementById('doctor');
+  for(let o of sel.options){
+    if(o.text.toLowerCase().includes(keyword.toLowerCase())){
+      sel.value = o.value;
+      speak("Doctor changed to " + o.text);
+      return;
+    }
+  }
+}
+
 function listen(){
   let rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
   rec.lang = document.getElementById('lang').value;
+  rec.interimResults = false;
   rec.onresult = function(e){
-    let text = e.results[0][0].transcript;
+    let text = e.results[0][0].transcript.trim();
     document.getElementById('heard').innerText = text;
-    fetch('/voice', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text: text})})
-    .then(r=>r.json()).then(d=>{
-      document.getElementById('bName').innerText = d.booking.name || '-';
-      document.getElementById('bPhone').innerText = d.booking.phone || '-';
-      document.getElementById('bHosp').innerText = d.booking.hospital ? d.booking.hospital.name + ' - ' + d.booking.hospital.place + ' - ' + d.booking.hospital.fee : '-';
-      document.getElementById('bDoc').innerText = d.booking.doctor || '-';
-      speak(d.reply);
-      if(d.done){ alert('✅ APPOINTMENT BOOKED!\\n' + d.booking.doctor + ' at ' + d.booking.hospital.name); }
-    });
+
+    // RULE 1: If you said Hospital name ANYTIME -> Change Hospital ONLY, don't put in Name!
+    let h = findHospital(text);
+    if(h){
+      setHospitalDirect(h);
+      return;
+    }
+    // RULE 2: If you said Doctor name ANYTIME -> Change Doctor ONLY
+    let d = findDoctor(text);
+    if(d){
+      setDoctorDirect(d);
+      return;
+    }
+
+    // RULE 3: Otherwise, type ONLY in the box you tapped!
+    if(activeField === 'name' || activeField === 'phone'){
+      // Phone: keep only numbers
+      if(activeField === 'phone'){
+        let digits = text.replace(/[^0-9]/g,'');
+        // Telugu numbers to English numbers
+        let map = {'౦':'0','౧':'1','౨':'2','౩':'3','౪':'4','౫':'5','౬':'6','౭':'7','౮':'8','౯':'9'};
+        text = text.split('').map(c=>map[c]||c).join('');
+        digits = text.replace(/[^0-9]/g,'');
+        if(digits) document.getElementById('phone').value = digits;
+      } else {
+        document.getElementById('name').value = text;
+      }
+      speak("Okay, " + text);
+    } else {
+      speak("Tap Name or Phone box to type there. For Hospital/Doctor, just say name.");
+    }
   };
+  rec.onerror = function(){ speak("Please try again"); };
   rec.start();
+  speak("Listening... speak now");
 }
-function resetAll(){ fetch('/reset',{method:'POST'}).then(()=>location.reload()); }
-speak("Namaste! What is your name?");
+
+function book(){
+  let n = document.getElementById('name').value;
+  let p = document.getElementById('phone').value;
+  let h = document.getElementById('hospital').value;
+  let d = document.getElementById('doctor').value;
+  if(!n || !p || !h || !d){ alert("Please fill Name, Phone, Hospital, Doctor!"); return; }
+  alert("✅ BOOKED!\\nName: "+n+"\\nPhone: "+p+"\\nHospital: "+h+"\\nDoctor: "+d);
+  speak("Appointment booked for " + n);
+}
+function clearAll(){
+  document.getElementById('name').value = "";
+  document.getElementById('phone').value = "";
+  document.getElementById('hospital').value = "";
+  document.getElementById('doctor').value = "";
+  document.getElementById('heard').innerText = "-";
+  setActive('name');
+  speak("Cleared. Start again.");
+}
 </script></body></html>
 """
 
 @app.route("/")
 def home():
-    session.clear()
     return render_template_string(HTML)
 
-@app.route("/reset", methods=["POST"])
-def reset():
-    session.clear()
-    return jsonify({"ok": True})
-
-@app.route("/voice", methods=["POST"])
-def voice():
-    data = request.get_json()
-    user_text = data.get("text", "")
-    booking = get_booking()
-    step = booking.get("step", "name")
-
-    # *** ALWAYS CHECK HOSPITAL + DOCTOR FIRST - IN EVERY STEP ***
-    # This is the MAIN FIX - even if you are in name step, if you say Apollo, it updates!
-    hosp = find_hospital(user_text)
-    if hosp:
-        booking["hospital"] = hosp
-        # If user said hospital, stay on same step but confirm
-        session["booking"] = booking
-        session.modified = True
-        return jsonify({"reply": f"Okay! Hospital changed to {hosp['name']}, {hosp['place']}, Fee {hosp['fee']}. Now tell me doctor name, like Doctor Priya.", "booking": booking, "done": False})
-
-    doc = find_doctor(user_text)
-    if doc:
-        booking["doctor"] = doc
-        session["booking"] = booking
-        session.modified = True
-        # If hospital not yet selected, ask hospital
-        if not booking.get("hospital"):
-            return jsonify({"reply": f"Okay! Doctor changed to {doc}. Which hospital? Say Apollo, Care, KGH, Medicover or NRI.", "booking": booking, "done": False})
-        return jsonify({"reply": f"Okay! Doctor changed to {doc}. Your appointment is ready!", "booking": booking, "done": True})
-
-    # Normal step flow
-    if step == "name":
-        booking["name"] = user_text
-        booking["step"] = "phone"
-        reply = f"Hello {user_text}! What is your phone number?"
-    elif step == "phone":
-        # Extract only digits
-        digits = re.sub(r'\D', '', user_text)
-        booking["phone"] = digits if digits else user_text
-        booking["step"] = "hospital"
-        reply = "Thank you! Which hospital? Say Apollo, Care, KGH, Medicover or NRI."
-    elif step == "hospital":
-        # Already checked above, if reached here user said unknown hospital
-        reply = "Sorry, I did not understand. Say Apollo, Care, KGH, Medicover or NRI."
-    else:
-        reply = "Tell me hospital or doctor name."
-
-    session["booking"] = booking
-    session.modified = True
-    return jsonify({"reply": reply, "booking": booking, "done": False})
-
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000)
