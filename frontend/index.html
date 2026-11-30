@@ -1,86 +1,74 @@
-# ============================================
-# AROGYA VAANI - FINAL CODE - Kota Sucharitha
-# NO DEFAULT - TYPES ONLY WHAT YOU SAY
-# CHANGES WHENEVER YOU SAY
-# ============================================
-from flask import Flask, render_template_string
-app = Flask(__name__)
-
-HTML = """
 <!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arogya Vaani</title>
+<title>Arogya Vaani - Kota Sucharitha</title>
 <style>
-body{font-family:Arial;background:#FFF3E0;margin:0;padding:12px}
+body{font-family:Arial;background:#FFF3E0;padding:12px;margin:0}
 .box{background:white;border-radius:20px;padding:18px;max-width:620px;margin:auto}
 h1{color:#FF6B35;text-align:center;margin:5px}
-select,input{width:100%;padding:14px;font-size:18px;margin:7px 0;border-radius:12px;border:2px solid #ccc;box-sizing:border-box}
-select:focus,input:focus{border-color:#FF6B35;outline:none;background:#FFF3E0}
-button{width:100%;padding:15px;font-size:19px;margin:7px 0;border-radius:12px;border:none;font-weight:bold;cursor:pointer}
+input,select{width:100%;padding:14px;font-size:18px;margin:7px 0;border-radius:12px;border:2px solid #ccc;box-sizing:border-box}
+button{width:100%;padding:14px;font-size:18px;margin:6px 0;border-radius:12px;border:none;font-weight:bold;cursor:pointer}
 .mic{background:#2E7D32;color:white;font-size:22px}
 .orange{background:#FF6B35;color:white}
 .red{background:#D32F2F;color:white}
-.grey{background:#eee}
-.card{background:#E8F5E9;border-radius:12px;padding:12px;margin:10px 0}
-.active{border:3px solid #FF6B35 !important;background:#FFF3E0}
-label{font-weight:bold}
+.grey{background:#eee;color:#333}
+.blue{background:#2196F3;color:white}
 </style></head>
 <body><div class="box">
 <h1>🏥 Arogya Vaani</h1>
-<p style="text-align:center">Tap a box, then Tap Mic and Speak.<br>It will type ONLY in that box!</p>
+<p style="text-align:center">Voice Health Assistant<br>By Kota Sucharitha</p>
 
-<label>🌐 Language:</label>
+<p>🌐 Language:
 <select id="lang">
 <option value="te-IN">Telugu</option>
 <option value="hi-IN">Hindi</option>
 <option value="en-IN">English</option>
 <option value="ta-IN">Tamil</option>
-</select>
+</select></p>
 
-<div class="card"><b>🤖 App:</b> <span id="appMsg">Tap Name box, then Tap Mic, say your name</span></div>
-<div style="text-align:center">You said: <b id="heard" style="color:blue">-</b></div>
+<p>🤖 App: <b id="msg">Tap Name box, then Tap Mic</b></p>
+<p>👂 You said: <b id="heard" style="color:blue">-</b></p>
 
 <label>1. Your Name:</label>
-<input id="name" placeholder="Tap here, then speak name" onclick="setActive('name')" />
+<input id="name" placeholder="Tap here, then speak name" onclick="active='name'">
 
 <label>2. Phone Number:</label>
-<input id="phone" placeholder="Tap here, then speak phone" onclick="setActive('phone')" />
+<input id="phone" placeholder="Tap here, then speak phone" onclick="active='phone'">
 
-<label>3. Hospital - NO DEFAULT - Empty:</label>
-<select id="hospital" onclick="setActive('hospital')">
-<option value="">-- Select / Speak Hospital --</option>
-<option value="King George Hospital - Maharanipeta - FREE">King George Hospital - Maharanipeta - FREE</option>
-<option value="Apollo Hospital - Seethammadhara - Rs.500">Apollo Hospital - Seethammadhara - Rs.500</option>
-<option value="Care Hospital - Ram Nagar - Rs.500">Care Hospital - Ram Nagar - Rs.500</option>
-<option value="Medicover Hospital - MVP Colony - Rs.400">Medicover Hospital - MVP Colony - Rs.400</option>
-<option value="NRI Hospital - Sangivalasa - Rs.300">NRI Hospital - Sangivalasa - Rs.300</option>
+<label>3. Hospital - EMPTY - No Default:</label>
+<select id="hospital" onclick="active='hospital'">
+<option value="">-- Empty -- Select or Speak --</option>
+<option>King George Hospital - Maharanipeta - FREE</option>
+<option>Apollo Hospital - Seethammadhara - Rs.500</option>
+<option>Care Hospital - Ram Nagar - Rs.500</option>
+<option>Medicover Hospital - MVP Colony - Rs.400</option>
+<option>NRI Hospital - Sangivalasa - Rs.300</option>
 </select>
 
-<label>4. Doctor - NO DEFAULT - Empty:</label>
-<select id="doctor" onclick="setActive('doctor')">
-<option value="">-- Select / Speak Doctor --</option>
-<option value="Dr. Priya - General">Dr. Priya - General</option>
-<option value="Dr. Ravi - General">Dr. Ravi - General</option>
-<option value="Dr. Suresh - Cardiologist">Dr. Suresh - Cardiologist</option>
-<option value="Dr. Lakshmi - Pediatrician">Dr. Lakshmi - Pediatrician</option>
-<option value="Dr. Anitha - Gynecologist">Dr. Anitha - Gynecologist</option>
+<label>4. Doctor - EMPTY - No Default:</label>
+<select id="doctor" onclick="active='doctor'">
+<option value="">-- Empty -- Select or Speak --</option>
+<option>Dr. Priya - General</option>
+<option>Dr. Ravi - General</option>
+<option>Dr. Suresh - Cardiologist</option>
+<option>Dr. Lakshmi - Pediatrician</option>
+<option>Dr. Anitha - Gynecologist</option>
 </select>
 
 <button class="mic" onclick="listen()">🎤 TAP TO SPEAK</button>
 <button class="orange" onclick="book()">✅ BOOK APPOINTMENT</button>
-<button class="grey" onclick="clearAll()">🔄 CLEAR ALL - Start Again</button>
+<button class="grey" onclick="clearAll()">🔄 CLEAR ALL</button>
 
-<h3>🏥 Quick Tap - Hospital Change Anytime:</h3>
-<button onclick="setHospitalDirect('Apollo')">Apollo</button>
-<button onclick="setHospitalDirect('Care')">Care</button>
-<button onclick="setHospitalDirect('Medicover')">Medicover</button>
-<button onclick="setHospitalDirect('King George')">King George</button>
-<button onclick="setHospitalDirect('NRI')">NRI</button>
+<h3>🏥 Tap Hospital - Change Anytime:</h3>
+<button class="blue" onclick="setH('Apollo')">Apollo</button>
+<button class="blue" onclick="setH('Care')">Care</button>
+<button class="blue" onclick="setH('Medicover')">Medicover</button>
+<button class="blue" onclick="setH('King George')">King George</button>
+<button class="blue" onclick="setH('NRI')">NRI</button>
 
-<h3>👨‍⚕️ Quick Tap - Doctor Change Anytime:</h3>
-<button onclick="setDoctorDirect('Priya')">Dr. Priya</button>
-<button onclick="setDoctorDirect('Ravi')">Dr. Ravi</button>
-<button onclick="setDoctorDirect('Suresh')">Dr. Suresh</button>
+<h3>👨‍⚕️ Tap Doctor - Change Anytime:</h3>
+<button class="blue" onclick="setD('Priya')">Dr. Priya</button>
+<button class="blue" onclick="setD('Ravi')">Dr. Ravi</button>
+<button class="blue" onclick="setD('Suresh')">Dr. Suresh</button>
 
 <button class="red" onclick="alert('Calling 108...')">🚨 EMERGENCY 108</button>
 <button onclick="alert('Medicine Reminder Set!')">💊 Medicine Reminder</button>
@@ -88,60 +76,31 @@ label{font-weight:bold}
 </div>
 
 <script>
-let activeField = 'name';
-document.getElementById('name').classList.add('active');
-
-function setActive(id){
-  activeField = id;
-  ['name','phone','hospital','doctor'].forEach(f=>{
-    document.getElementById(f).classList.remove('active');
-  });
-  document.getElementById(id).classList.add('active');
-  document.getElementById('appMsg').innerText = "Now speak for " + id;
-}
+let active = 'name';
 
 function speak(t){
   let u = new SpeechSynthesisUtterance(t);
   u.lang = document.getElementById('lang').value;
   speechSynthesis.speak(u);
-  document.getElementById('appMsg').innerText = t;
+  document.getElementById('msg').innerText = t;
 }
 
-// ===== SMART FIND - Telugu + Hindi + English =====
-function findHospital(text){
-  let t = text.toLowerCase();
-  if(t.includes("అపోలో")||t.includes("apollo")||t.includes("apolo")||t.includes("अपोलो")) return "Apollo";
-  if(t.includes("కేర్")||t.includes("care")||t.includes("केयर")) return "Care";
-  if(t.includes("మెడికవర్")||t.includes("medicover")||t.includes("medico")||t.includes("मेडिकवर")) return "Medicover";
-  if(t.includes("కింగ్")||t.includes("king george")||t.includes("kgh")||t.includes("king")) return "King George";
-  if(t.includes("ఎన్ఆర్ఐ")||t.includes("nri")) return "NRI";
-  return null;
-}
-function findDoctor(text){
-  let t = text.toLowerCase();
-  if(t.includes("ప్రియ")||t.includes("priya")||t.includes("प्रिया")) return "Priya";
-  if(t.includes("రవి")||t.includes("ravi")||t.includes("रवि")) return "Ravi";
-  if(t.includes("సురేష్")||t.includes("suresh")) return "Suresh";
-  if(t.includes("లక్ష్మి")||t.includes("lakshmi")) return "Lakshmi";
-  if(t.includes("అనిత")||t.includes("anitha")||t.includes("anita")) return "Anitha";
-  return null;
-}
-
-function setHospitalDirect(keyword){
-  let sel = document.getElementById('hospital');
-  for(let o of sel.options){
+function setH(keyword){
+  let s = document.getElementById('hospital');
+  for(let o of s.options){
     if(o.text.toLowerCase().includes(keyword.toLowerCase())){
-      sel.value = o.value;
+      s.value = o.text;
       speak("Hospital changed to " + o.text);
       return;
     }
   }
 }
-function setDoctorDirect(keyword){
-  let sel = document.getElementById('doctor');
-  for(let o of sel.options){
+
+function setD(keyword){
+  let s = document.getElementById('doctor');
+  for(let o of s.options){
     if(o.text.toLowerCase().includes(keyword.toLowerCase())){
-      sel.value = o.value;
+      s.value = o.text;
       speak("Doctor changed to " + o.text);
       return;
     }
@@ -149,47 +108,46 @@ function setDoctorDirect(keyword){
 }
 
 function listen(){
-  let rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-  rec.lang = document.getElementById('lang').value;
-  rec.interimResults = false;
-  rec.onresult = function(e){
+  let r = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  r.lang = document.getElementById('lang').value;
+  r.onresult = function(e){
     let text = e.results[0][0].transcript.trim();
     document.getElementById('heard').innerText = text;
+    let t = text.toLowerCase();
 
-    // RULE 1: If you said Hospital name ANYTIME -> Change Hospital ONLY, don't put in Name!
-    let h = findHospital(text);
-    if(h){
-      setHospitalDirect(h);
-      return;
-    }
-    // RULE 2: If you said Doctor name ANYTIME -> Change Doctor ONLY
-    let d = findDoctor(text);
-    if(d){
-      setDoctorDirect(d);
-      return;
-    }
+    // HOSPITAL - Anytime, Anywhere - Changes immediately
+    if(t.includes("apollo") || t.includes("అపోలో") || t.includes("अपोलो")){ setH("Apollo"); return; }
+    if(t.includes("care") || t.includes("కేర్") || t.includes("केयर")){ setH("Care"); return; }
+    if(t.includes("medicover") || t.includes("medico") || t.includes("మెడికవర్")){ setH("Medicover"); return; }
+    if(t.includes("king") || t.includes("కింగ్") || t.includes("kgh")){ setH("King George"); return; }
+    if(t.includes("nri") || t.includes("ఎన్ఆర్ఐ")){ setH("NRI"); return; }
 
-    // RULE 3: Otherwise, type ONLY in the box you tapped!
-    if(activeField === 'name' || activeField === 'phone'){
-      // Phone: keep only numbers
-      if(activeField === 'phone'){
-        let digits = text.replace(/[^0-9]/g,'');
-        // Telugu numbers to English numbers
-        let map = {'౦':'0','౧':'1','౨':'2','౩':'3','౪':'4','౫':'5','౬':'6','౭':'7','౮':'8','౯':'9'};
-        text = text.split('').map(c=>map[c]||c).join('');
-        digits = text.replace(/[^0-9]/g,'');
-        if(digits) document.getElementById('phone').value = digits;
-      } else {
-        document.getElementById('name').value = text;
-      }
-      speak("Okay, " + text);
-    } else {
-      speak("Tap Name or Phone box to type there. For Hospital/Doctor, just say name.");
+    // DOCTOR - Anytime, Anywhere
+    if(t.includes("priya") || t.includes("ప్రియ")){ setD("Priya"); return; }
+    if(t.includes("ravi") || t.includes("రవి")){ setD("Ravi"); return; }
+    if(t.includes("suresh") || t.includes("సురేష్")){ setD("Suresh"); return; }
+    if(t.includes("lakshmi") || t.includes("లక్ష్మి")){ setD("Lakshmi"); return; }
+    if(t.includes("anitha") || t.includes("anita")){ setD("Anitha"); return; }
+
+    // OTHERWISE - Type ONLY in box you tapped
+    if(active === 'name'){
+      document.getElementById('name').value = text;
+      speak("Name saved " + text);
+    }
+    else if(active === 'phone'){
+      // Telugu digits to English
+      let map = {'౦':'0','౧':'1','౨':'2','౩':'3','౪':'4','౫':'5','౬':'6','౭':'7','౮':'8','౯':'9'};
+      let fixed = text.split('').map(c=>map[c]||c).join('');
+      let digits = fixed.replace(/[^0-9]/g,'');
+      if(digits) document.getElementById('phone').value = digits;
+      speak("Phone saved " + digits);
+    }
+    else {
+      speak("Tap Name or Phone box to type there");
     }
   };
-  rec.onerror = function(){ speak("Please try again"); };
-  rec.start();
-  speak("Listening... speak now");
+  r.start();
+  speak("Listening... Speak now");
 }
 
 function book(){
@@ -198,24 +156,17 @@ function book(){
   let h = document.getElementById('hospital').value;
   let d = document.getElementById('doctor').value;
   if(!n || !p || !h || !d){ alert("Please fill Name, Phone, Hospital, Doctor!"); return; }
-  alert("✅ BOOKED!\\nName: "+n+"\\nPhone: "+p+"\\nHospital: "+h+"\\nDoctor: "+d);
+  alert("✅ BOOKED!\nName: "+n+"\nPhone: "+p+"\nHospital: "+h+"\nDoctor: "+d);
   speak("Appointment booked for " + n);
 }
+
 function clearAll(){
   document.getElementById('name').value = "";
   document.getElementById('phone').value = "";
   document.getElementById('hospital').value = "";
   document.getElementById('doctor').value = "";
   document.getElementById('heard').innerText = "-";
-  setActive('name');
+  active = 'name';
   speak("Cleared. Start again.");
 }
 </script></body></html>
-"""
-
-@app.route("/")
-def home():
-    return render_template_string(HTML)
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
