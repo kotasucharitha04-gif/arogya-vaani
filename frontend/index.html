@@ -64,9 +64,18 @@ button{width:100%;padding:14px;font-size:18px;margin:6px 0;border-radius:12px;bo
 <button class="blue" onclick="setD('Priya')">Dr. Priya</button>
 <button class="blue" onclick="setD('Ravi')">Dr. Ravi</button>
 <button class="blue" onclick="setD('Suresh')">Dr. Suresh</button>
-<button class="red" onclick="alert('Calling 108...')">🚨 EMERGENCY 108</button>
-<button onclick="alert('Medicine Reminder Set!')">💊 Medicine Reminder</button>
-<button onclick="alert('Drink water, eat healthy, walk daily')">💡 Health Tips</button>
+<button onclick="callEmergency()" style="width:100%;background:#e53935;color:white;padding:14px;border:none;border-radius:10px;font-size:18px;font-weight:bold;margin-top:10px;cursor:pointer;">
+  🚨 EMERGENCY 108
+</button>
+
+<button onclick="setMedicineReminder()" style="width:100%;background:#eeeeee;color:black;padding:14px;border:none;border-radius:10px;font-size:18px;margin-top:10px;cursor:pointer;">
+  💊 Medicine Reminder
+</button>
+
+<button onclick="showHealthTips()" style="width:100%;background:#eeeeee;color:black;padding:14px;border:none;border-radius:10px;font-size:18px;margin-top:10px;cursor:pointer;">
+  💡 Health Tips
+</button>
+
 </div>
 <script>
 let active = 'name';
@@ -159,6 +168,34 @@ function clearAll(){
   document.getElementById('heard').innerText = "-";
   active = 'name';
   speak(TEXT[getLang()].cleared);
+}
+function callEmergency() {
+  if (confirm("Call Emergency 108 now?")) {
+    window.location.href = "tel:108";
+  }
+  speak(TEXT[getLang()].listening);
+}
+
+function setMedicineReminder() {
+  let medicine = prompt("Enter Medicine Name:", "Paracetamol");
+  if (!medicine) return;
+  let time = prompt("Enter Time (Example: 08:00 AM):", "08:00 AM");
+  if (!time) return;
+  localStorage.setItem("medicineReminder", medicine + " at " + time);
+  alert("✅ Reminder Set!\n" + medicine + " at " + time);
+  speak("Reminder set for " + medicine + " at " + time);
+}
+function showHealthTips() {
+  let tips = [
+    "Drink 8 glasses of water daily",
+    "Eat fresh vegetables and fruits",
+    "Walk 30 minutes daily",
+    "Sleep 7 to 8 hours",
+    "Wash hands before eating"
+  ];
+  let tip = tips[Math.floor(Math.random() * tips.length)];
+  alert("Health Tip:\n\n" + tip);
+  speak(tip);
 }
 </script>
 </body>
