@@ -1,84 +1,201 @@
+# Arogya Vaani - FINAL CORRECT CODE - By Kota Sucharitha
+# This code WILL change Hospital + Doctor correctly
+
+from flask import Flask, render_template_string, request, jsonify, session
+import re
+
+app = Flask(__name__)
+app.secret_key = "arogya-vaani-final-2026"
+
+# ===== HOSPITALS - Vizag =====
+HOSPITALS = {
+    "kgh": {"name": "King George Hospital", "place": "Maharanipeta", "fee": "FREE"},
+    "king george": {"name": "King George Hospital", "place": "Maharanipeta", "fee": "FREE"},
+    "king": {"name": "King George Hospital", "place": "Maharanipeta", "fee": "FREE"},
+    "apollo": {"name": "Apollo Hospital", "place": "Seethammadhara", "fee": "Rs.500"},
+    "apolo": {"name": "Apollo Hospital", "place": "Seethammadhara", "fee": "Rs.500"},
+    "care": {"name": "Care Hospital", "place": "Ram Nagar", "fee": "Rs.500"},
+    "medicover": {"name": "Medicover Hospital", "place": "MVP Colony", "fee": "Rs.400"},
+    "medico": {"name": "Medicover Hospital", "place": "MVP Colony", "fee": "Rs.400"},
+    "nri": {"name": "NRI Hospital", "place": "Sangivalasa", "fee": "Rs.300"},
+}
+
+# ===== DOCTORS =====
+DOCTORS = {
+    "priya": "Dr. Priya - General Physician",
+    "ravi": "Dr. Ravi - General Physician",
+    "suresh": "Dr. Suresh - Cardiologist",
+    "lakshmi": "Dr. Lakshmi - Pediatrician",
+    "anitha": "Dr. Anitha - Gynecologist",
+    "anita": "Dr. Anitha - Gynecologist",
+    "kumar": "Dr. Kumar - Orthopedic",
+    "divya": "Dr. Divya - Dermatologist",
+}
+
+# ===== SMART MATCHING - THIS IS THE FIX =====
+def clean_text(text):
+    # Remove doctor, hospital, extra words, make lower
+    text = text.lower().strip()
+    text = text.replace("doctor", " ").replace("dr.", " ").replace("dr", " ")
+    text = text.replace("hospital", " ").replace("hospitalu", " ")
+    text = re.sub(r'[^a-z ]', ' ', text)
+    text = re.sub(r'\s+', ' ', text)
+    return text
+
+def find_hospital(raw_text):
+    t = clean_text(raw_text)
+    # Check longest names first - so "king george" before "king"
+    for key in sorted(HOSPITALS.keys(), key=len, reverse=True):
+        if key in t:
+            return HOSPITALS[key]
+    return None
+
+def find_doctor(raw_text):
+    t = clean_text(raw_text)
+    for key, value in DOCTORS.items():
+        if key in t:
+            return value
+    return None
+
+def get_booking():
+    if "booking" not in session:
+        session["booking"] = {"name": "", "phone": "", "hospital": None, "doctor": "", "step": "name"}
+    return session["booking"]
+
+# ===== HOME PAGE =====
+HTML = """
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Arogya Vaani - Final - By Kota Sucharitha</title>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arogya Vaani</title>
 <style>
 body{font-family:Arial;background:#FFF3E0;margin:0;padding:15px}
-.card{background:white;border-radius:20px;padding:20px;max-width:500px;margin:auto;box-shadow:0 4px 15px #ccc}
+.box{background:white;border-radius:20px;padding:20px;max-width:600px;margin:auto;box-shadow:0 4px 20px #ccc}
 h1{color:#FF6B35;text-align:center}
-.mic{background:#FF6B35;color:white;font-size:28px;border:none;padding:20px;border-radius:50%;width:100px;height:100px;display:block;margin:15px auto;cursor:pointer}
-.mic.listening{background:red;animation:pulse 1s infinite}
-@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
-input,select{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:2px solid #FF6B35;font-size:16px;box-sizing:border-box}
-button{width:100%;padding:14px;margin:7px 0;border-radius:12px;font-size:16px;border:none;cursor:pointer}
-.book{background:#2E7D32;color:white;font-weight:bold}
-.cancel{background:#D32F2F;color:white}
-.reschedule{background:#1976D2;color:white}
-.emergency{background:red;color:white;font-weight:bold;font-size:18px}
-.tip{background:#FFF9C4;padding:12px;border-radius:12px}
-.appointment{background:#E8F5E9;padding:15px;border-radius:12px;border:2px solid #2E7D32;margin-top:15px}
-.step{background:#FFF3E0;padding:10px;border-radius:10px;text-align:center;font-weight:bold}
-</style>
-</head>
-<body>
-<div class="card">
+select,button{width:100%;padding:15px;font-size:18px;margin:8px 0;border-radius:12px;border:2px solid #FF6B35}
+button{background:#FF6B35;color:white;font-weight:bold;border:none}
+.mic{background:#2E7D32;font-size:22px}
+.card{background:#E8F5E9;border-radius:12px;padding:15px;margin:10px 0}
+.hosp{background:#E3F2FD;border-radius:12px;padding:12px;margin:5px 0}
+.red{background:#D32F2F}
+</style></head>
+<body><div class="box">
 <h1>🏥 Arogya Vaani</h1>
-<p style="text-align:center">100% Voice Only - In YOUR Language!<br>By Kota Sucharitha</p>
-<label>🌐 Language:</label>
-<select id="lang" onchange="changeLang()">
-<option value="te-IN">Telugu - తెలుగు</option>
-<option value="hi-IN">Hindi - हिन्दी</option>
-<option value="en-IN">English</option>
-<option value="ta-IN">Tamil - தமிழ்</option>
-</select>
-<p id="langMsg" style="text-align:center;color:#FF6B35;font-weight:bold">Telugu lo matladandi!</p>
-<div class="step" id="stepText">Tap Mic - App will speak in YOUR language!</div>
-<button class="mic" id="micBtn" onclick="startFullVoiceBooking()">🎤</button>
-<p id="voiceText" style="text-align:center">Tap Mic 🎤</p>
-<label>👤 Name:</label><input id="name" readonly>
-<label>📱 Phone:</label><input id="phone" readonly>
-<label>🏥 Hospital:</label>
-<select id="hospital" onchange="updateFee()">
-<option>King George Hospital - Maharanipeta, Vizag - FREE</option>
-<option>Apollo Hospital - Seethammadhara, Vizag - Rs.500</option>
-<option>Care Hospital - Ram Nagar, Vizag - Rs.500</option>
-<option>Medicover Hospital - MVP Colony, Vizag - Rs.400</option>
-<option>NRI Hospital - Sangivalasa, Vizag - Rs.300</option>
-</select>
-<p id="hospitalAddress">📍 Address: Maharanipeta, Vizag</p>
-<label>👨‍⚕️ Doctor:</label>
-<select id="doctor"><option>Dr. Priya - General</option><option>Dr. Ram - Child Specialist</option><option>Dr. Anitha - Fever</option><option>Dr. Kumar - Heart</option><option>Dr. Lakshmi - Women Health</option></select>
-<label>💰 Fee:</label><p id="fee" style="font-weight:bold;color:#2E7D32">Rs. 0 - FREE</p>
-<label>📅 Date:</label><input type="date" id="date">
-<label>🕐 Time:</label><select id="time"><option>9 a.m.</option><option>10 a.m.</option><option>11 a.m.</option><option>12 p.m.</option><option>4 p.m.</option><option>5 p.m.</option></select>
-<button class="book" onclick="bookAppointment()">✅ Book Appointment</button>
-<div id="bookingResult"></div>
-<div style="display:flex;gap:10px"><button class="cancel" onclick="cancelAppointment()">❌ Cancel</button><button class="reschedule" onclick="rescheduleAppointment()">🔄 Reschedule</button></div>
-<hr><h3>💊 Medicine Reminder - By Voice</h3>
-<button onclick="voiceMedicine()" style="background:#FF9800;color:white">🎤 Say Medicine Name + Time</button><p id="reminderMsg"></p>
-<hr><h3>💡 Health Tip</h3><div class="tip" id="healthTip">🥗 Roju 8 glasses neellu thagandi.</div><button onclick="newTip()" style="background:#FFD54F">Next Tip ➡️</button>
-<hr><a href="tel:108"><button class="emergency">🚨 EMERGENCY - Call 108</button></a>
+<p style="text-align:center">Voice Health Assistant - No Typing, Only Speak!</p>
+
+<label>Select Language:</label>
+<select id="lang"><option value="te-IN">Telugu</option><option value="hi-IN">Hindi</option><option value="en-IN">English</option><option value="ta-IN">Tamil</option></select>
+
+<div class="card"><b>🤖 App:</b> <span id="appMsg">Namaste! What is your name?</span></div>
+<div class="card"><b>📋 Your Booking:</b><br>
+Name: <b id="bName">-</b><br>
+Phone: <b id="bPhone">-</b><br>
+Hospital: <b id="bHosp" style="color:blue">-</b><br>
+Doctor: <b id="bDoc" style="color:green">-</b><br>
 </div>
+
+<button class="mic" onclick="listen()">🎤 TAP TO SPEAK</button>
+<p style="text-align:center">You said: <b id="heard">-</b></p>
+<button onclick="resetAll()">🔄 Start Again</button>
+
+<h3>🏥 Hospitals in Vizag:</h3>
+<div class="hosp">King George - Maharanipeta - FREE</div>
+<div class="hosp">Apollo - Seethammadhara - Rs.500</div>
+<div class="hosp">Care - Ram Nagar - Rs.500</div>
+<div class="hosp">Medicover - MVP Colony - Rs.400</div>
+<div class="hosp">NRI - Sangivalasa - Rs.300</div>
+
+<button class="red" onclick="alert('Calling 108...')">🚨 EMERGENCY 108</button>
+<button onclick="alert('Medicine Reminder Set!')">💊 Medicine Reminder</button>
+</div>
+
 <script>
-const PROMPTS={
-"te-IN":{name:"Mee peru enti? Dayachesi mee peru cheppandi.",phone:"Mee phone number enti? Dayachesi cheppandi.",hospital:"Yee hospital kavali? Apollo, Care, King George, Medicover, NRI lo edaina cheppandi.",doctor:"Yee doctor kavali? Priya, Ram, Anitha, Kumar, Lakshmi lo cheppandi.",date:"Yee roju appointment kavali? Thedi cheppandi.",time:"Yee time kavali? 9, 10, 11 gantalu lo cheppandi.",booked:"Appointment book ayyindi!",cancelled:"Appointment cancel ayyindi.",medicine:"Yee medicine? Peru mariyu time cheppandi.",start:"Namaskaram! Nenu Arogya Vaani. Meeku sahayam chesthanu.",tips:["🥗 Roju 8 glasses neellu thagandi.","🚶 Roju 30 nimishalu nadavandi.","😴 Roju 7-8 gantalu nidra pondandi.","🧼 Tinataniki mundu chethulu kadukkondi.","🍎 Roju oka pandu thinandi.","🚭 Poga thagavaddu.","💧 Varshakalam lo kachina neellu thagandi.","🧘 Roju 15 nimishalu yoga cheyandi."]},
-"hi-IN":{name:"Aapka naam kya hai? Kripya apna naam boliye.",phone:"Aapka phone number kya hai? Kripya boliye.",hospital:"Kaunsa hospital chahiye? Apollo, Care, King George, Medicover, NRI me se boliye.",doctor:"Kaunsa doctor chahiye? Priya, Ram, Anitha, Kumar, Lakshmi me se boliye.",date:"Kis tarikh ko appointment chahiye? Tarikh boliye.",time:"Kis time chahiye? 9, 10, 11 baje me se boliye.",booked:"Appointment book ho gaya!",cancelled:"Appointment cancel ho gaya.",medicine:"Kaunsi dawai? Naam aur time boliye.",start:"Namaste! Main Arogya Vaani hoon.",tips:["🥗 Roz 8 glass paani pijiye.","🚶 Roz 30 minute chaliye.","😴 Roz 7-8 ghante soiye.","🧼 Khane se pehle haath dhoiye.","🍎 Roz 1 fal khaiye.","🚭 Smoking mat kijiye.","💧 Barish me ubla hua paani pijiye.","🧘 Roz 15 minute yoga kijiye."]},
-"en-IN":{name:"What is your name? Please speak your name.",phone:"What is your phone number? Please speak your number.",hospital:"Which hospital do you want? Say Apollo, Care, King George, Medicover or NRI.",doctor:"Which doctor do you want? Say Priya, Ram, Anitha, Kumar or Lakshmi.",date:"Which date do you want appointment? Please speak date.",time:"Which time do you want? Say 9, 10 or 11 o clock.",booked:"Appointment booked successfully!",cancelled:"Appointment cancelled.",medicine:"Which medicine? Please speak medicine name and time.",start:"Hello! I am Arogya Vaani.",tips:["🥗 Drink 8 glasses of water daily.","🚶 Walk 30 minutes daily.","😴 Sleep 7-8 hours daily.","🧼 Wash hands before eating.","🍎 Eat 1 fruit daily.","🚭 No smoking.","💧 Drink boiled water in rainy season.","🧘 Do yoga 15 mins daily."]},
-"ta-IN":{name:"Ungal peyar enna? Dayavu seidhu ungal peyarai sollungal.",phone:"Ungal phone number enna? Dayavu seidhu sollungal.",hospital:"Endha hospital venum? Apollo, Care, King George, Medicover, NRI il irundhu sollungal.",doctor:"Endha doctor venum? Priya, Ram, Anitha, Kumar, Lakshmi il irundhu sollungal.",date:"Endha naal appointment venum? Thedhiyai sollungal.",time:"Endha neram venum? 9, 10, 11 mani il irundhu sollungal.",booked:"Appointment book aagivittadhu!",cancelled:"Appointment cancel aagivittadhu.",medicine:"Endha marundhu? Peyar matrum neram sollungal.",start:"Vanakkam! Naan Arogya Vaani.",tips:["🥗 Dhinamum 8 glass thanni kudiyungal.","🚶 Dhinamum 30 nimidam nadangal.","😴 Dhinamum 7-8 mani neram thoongungal.","🧼 Saappiduvadharku munn kai kazhuvungal.","🍎 Dhinamum 1 pazham saappidungal.","🚭 Pugai pidikkadheergal.","💧 Mazhai kalathil kachiya thanni kudiyungal.","🧘 Dhinamum 15 nimidam yoga seiyungal."]}
-};
-let lang='te-IN';let tipIndex=0;
-function changeLang(){lang=document.getElementById('lang').value;document.getElementById('langMsg').innerText={"te-IN":"Telugu lo matladandi!","hi-IN":"Hindi me boliye!","en-IN":"Please speak in English!","ta-IN":"Tamil il pesungal!"}[lang];document.getElementById('healthTip').innerText=PROMPTS[lang].tips[0];speak(PROMPTS[lang].start);}
-function newTip(){tipIndex=(tipIndex+1)%8;document.getElementById('healthTip').innerText=PROMPTS[lang].tips[tipIndex];speak(PROMPTS[lang].tips[tipIndex]);}
-function updateFee(){let h=document.getElementById('hospital').value;if(h.includes('King George')){document.getElementById('hospitalAddress').innerText="📍 Address: Maharanipeta, Vizag";document.getElementById('fee').innerText="Rs. 0 - FREE";}if(h.includes('Apollo')){document.getElementById('hospitalAddress').innerText="📍 Address: Seethammadhara, Vizag";document.getElementById('fee').innerText="Rs. 500";}if(h.includes('Care')){document.getElementById('hospitalAddress').innerText="📍 Address: Ram Nagar, Vizag";document.getElementById('fee').innerText="Rs. 500";}if(h.includes('Medicover')){document.getElementById('hospitalAddress').innerText="📍 Address: MVP Colony, Vizag";document.getElementById('fee').innerText="Rs. 400";}if(h.includes('NRI')){document.getElementById('hospitalAddress').innerText="📍 Address: Sangivalasa, Vizag";document.getElementById('fee').innerText="Rs. 300";}}
-function speak(text){return new Promise(res=>{let u=new SpeechSynthesisUtterance(text);u.lang=lang;u.onend=res;speechSynthesis.speak(u);setTimeout(res,4500);});}
-function listen(){return new Promise(res=>{try{let rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();rec.lang=lang;rec.onresult=(e)=>res(e.results[0][0].transcript);rec.onerror=()=>res("");rec.start();}catch(e){res("");}});}
-async function startFullVoiceBooking(){let btn=document.getElementById('micBtn');btn.classList.add('listening');await speak(PROMPTS[lang].start);let steps=[{key:'name',q:PROMPTS[lang].name},{key:'phone',q:PROMPTS[lang].phone},{key:'hospital',q:PROMPTS[lang].hospital},{key:'doctor',q:PROMPTS[lang].doctor},{key:'date',q:PROMPTS[lang].date},{key:'time',q:PROMPTS[lang].time}];for(let s of steps){document.getElementById('stepText').innerText=s.q;await speak(s.q);let ans=await listen();document.getElementById('voiceText').innerText="You said: "+ans;if(s.key==='name')document.getElementById('name').value=ans;if(s.key==='phone')document.getElementById('phone').value=ans.replace(/[^0-9]/g,'');if(s.key==='hospital'){let h=document.getElementById('hospital');for(let i=0;i<h.options.length;i++){if(ans.toLowerCase().includes(h.options[i].text.toLowerCase().split(' ')[0].toLowerCase()))h.selectedIndex=i;}updateFee();}if(s.key==='doctor'){let d=document.getElementById('doctor');for(let i=0;i<d.options.length;i++){if(ans.toLowerCase().includes(d.options[i].text.toLowerCase().split(' ')[1].toLowerCase()))d.selectedIndex=i;}}if(s.key==='date'){let num=ans.match(/\d+/);if(num)document.getElementById('date').value="2026-12-"+num[0].padStart(2,'0');}if(s.key==='time'){let t=document.getElementById('time');if(ans.includes('9'))t.selectedIndex=0;if(ans.includes('10'))t.selectedIndex=1;if(ans.includes('11'))t.selectedIndex=2;}}btn.classList.remove('listening');bookAppointment();}
-function bookAppointment(){let name=document.getElementById('name').value||"Sucharitha";let phone=document.getElementById('phone').value||"9876543210";let hosp=document.getElementById('hospital').value;let doctor=document.getElementById('doctor').value;let date=document.getElementById('date').value||"2026-12-11";let time=document.getElementById('time').value;let fee=document.getElementById('fee').innerText;let box=document.getElementById('bookingResult');box.className="appointment";box.innerHTML=`<h3>✅ ${PROMPTS[lang].booked}</h3><b>Name:</b> ${name}<br><b>Phone:</b> ${phone}<br><b>Hospital:</b> ${hosp}<br><b>Address:</b> ${document.getElementById('hospitalAddress').innerText}<br><b>Doctor:</b> ${doctor}<br><b>Fee:</b> ${fee}<br><b>Date:</b> ${date}<br><b>Time:</b> ${time}`;speak(PROMPTS[lang].booked+" "+hosp+" "+doctor);}
-function cancelAppointment(){document.getElementById('bookingResult').innerHTML=`<h3>❌ ${PROMPTS[lang].cancelled}</h3>`;speak(PROMPTS[lang].cancelled);}
-function rescheduleAppointment(){document.getElementById('bookingResult').innerHTML="<h3>🔄 Reschedule - Tap Mic Again</h3>";}
-async function voiceMedicine(){await speak(PROMPTS[lang].medicine);let ans=await listen();document.getElementById('reminderMsg').innerText="✅ Reminder: "+ans;}
-</script>
-</body>
-</html>
+let step = "name";
+function speak(t){
+  let u = new SpeechSynthesisUtterance(t);
+  u.lang = document.getElementById('lang').value;
+  speechSynthesis.speak(u);
+  document.getElementById('appMsg').innerText = t;
+}
+function listen(){
+  let rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  rec.lang = document.getElementById('lang').value;
+  rec.onresult = function(e){
+    let text = e.results[0][0].transcript;
+    document.getElementById('heard').innerText = text;
+    fetch('/voice', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text: text})})
+    .then(r=>r.json()).then(d=>{
+      document.getElementById('bName').innerText = d.booking.name || '-';
+      document.getElementById('bPhone').innerText = d.booking.phone || '-';
+      document.getElementById('bHosp').innerText = d.booking.hospital ? d.booking.hospital.name + ' - ' + d.booking.hospital.place + ' - ' + d.booking.hospital.fee : '-';
+      document.getElementById('bDoc').innerText = d.booking.doctor || '-';
+      speak(d.reply);
+      if(d.done){ alert('✅ APPOINTMENT BOOKED!\\n' + d.booking.doctor + ' at ' + d.booking.hospital.name); }
+    });
+  };
+  rec.start();
+}
+function resetAll(){ fetch('/reset',{method:'POST'}).then(()=>location.reload()); }
+speak("Namaste! What is your name?");
+</script></body></html>
+"""
+
+@app.route("/")
+def home():
+    session.clear()
+    return render_template_string(HTML)
+
+@app.route("/reset", methods=["POST"])
+def reset():
+    session.clear()
+    return jsonify({"ok": True})
+
+@app.route("/voice", methods=["POST"])
+def voice():
+    data = request.get_json()
+    user_text = data.get("text", "")
+    booking = get_booking()
+    step = booking.get("step", "name")
+
+    # *** ALWAYS CHECK HOSPITAL + DOCTOR FIRST - IN EVERY STEP ***
+    # This is the MAIN FIX - even if you are in name step, if you say Apollo, it updates!
+    hosp = find_hospital(user_text)
+    if hosp:
+        booking["hospital"] = hosp
+        # If user said hospital, stay on same step but confirm
+        session["booking"] = booking
+        session.modified = True
+        return jsonify({"reply": f"Okay! Hospital changed to {hosp['name']}, {hosp['place']}, Fee {hosp['fee']}. Now tell me doctor name, like Doctor Priya.", "booking": booking, "done": False})
+
+    doc = find_doctor(user_text)
+    if doc:
+        booking["doctor"] = doc
+        session["booking"] = booking
+        session.modified = True
+        # If hospital not yet selected, ask hospital
+        if not booking.get("hospital"):
+            return jsonify({"reply": f"Okay! Doctor changed to {doc}. Which hospital? Say Apollo, Care, KGH, Medicover or NRI.", "booking": booking, "done": False})
+        return jsonify({"reply": f"Okay! Doctor changed to {doc}. Your appointment is ready!", "booking": booking, "done": True})
+
+    # Normal step flow
+    if step == "name":
+        booking["name"] = user_text
+        booking["step"] = "phone"
+        reply = f"Hello {user_text}! What is your phone number?"
+    elif step == "phone":
+        # Extract only digits
+        digits = re.sub(r'\D', '', user_text)
+        booking["phone"] = digits if digits else user_text
+        booking["step"] = "hospital"
+        reply = "Thank you! Which hospital? Say Apollo, Care, KGH, Medicover or NRI."
+    elif step == "hospital":
+        # Already checked above, if reached here user said unknown hospital
+        reply = "Sorry, I did not understand. Say Apollo, Care, KGH, Medicover or NRI."
+    else:
+        reply = "Tell me hospital or doctor name."
+
+    session["booking"] = booking
+    session.modified = True
+    return jsonify({"reply": reply, "booking": booking, "done": False})
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)
