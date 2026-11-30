@@ -3,184 +3,200 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Arogya Vaani - By Kota Sucharitha</title>
+<title>Arogya Vaani - 100% Voice - By Kota Sucharitha</title>
 <style>
 body{font-family:Arial;background:#FFF3E0;margin:0;padding:15px}
-.card{background:white;border-radius:20px;padding:20px;box-shadow:0 4px 15px #ccc;max-width:500px;margin:auto}
+.card{background:white;border-radius:20px;padding:20px;max-width:500px;margin:auto;box-shadow:0 4px 15px #ccc}
 h1{color:#FF6B35;text-align:center}
-.logo{font-size:50px;text-align:center}
-select,input,button{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:2px solid #FF6B35;font-size:16px;box-sizing:border-box}
-.mic{background:#FF6B35;color:white;font-size:22px;border:none;padding:18px;border-radius:50%;width:90px;height:90px;display:block;margin:15px auto;cursor:pointer}
+.mic{background:#FF6B35;color:white;font-size:28px;border:none;padding:20px;border-radius:50%;width:100px;height:100px;display:block;margin:15px auto;cursor:pointer}
 .mic.listening{background:red;animation:pulse 1s infinite}
-@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
-.book{background:#2E7D32;color:white;font-weight:bold;border:none}
-.cancel{background:#D32F2F;color:white;border:none}
-.reschedule{background:#1976D2;color:white;border:none}
-.emergency{background:red;color:white;font-weight:bold;font-size:18px;border:none}
-.tip{background:#FFF9C4;padding:12px;border-radius:12px;margin-top:10px}
-.appointment{background:#E8F5E9;padding:15px;border-radius:12px;margin-top:15px;border:2px solid #2E7D32}
-.hidden{display:none}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+input,select{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:2px solid #FF6B35;font-size:16px;box-sizing:border-box}
+button{width:100%;padding:14px;margin:7px 0;border-radius:12px;font-size:16px;border:none;cursor:pointer}
+.book{background:#2E7D32;color:white;font-weight:bold}
+.cancel{background:#D32F2F;color:white}
+.reschedule{background:#1976D2;color:white}
+.emergency{background:red;color:white;font-weight:bold;font-size:18px}
+.tip{background:#FFF9C4;padding:12px;border-radius:12px}
+.appointment{background:#E8F5E9;padding:15px;border-radius:12px;border:2px solid #2E7D32;margin-top:15px}
+.step{background:#FFF3E0;padding:10px;border-radius:10px;text-align:center;font-weight:bold;margin:10px 0}
 </style>
 </head>
 <body>
 <div class="card">
-<div class="logo">🏥</div>
-<h1>Arogya Vaani</h1>
-<p style="text-align:center">Speak in Your Own Language - Get Health Care Help<br>By Kota Sucharitha</p>
+<h1>🏥 Arogya Vaani</h1>
+<p style="text-align:center">100% VOICE ONLY - No Typing Needed!<br>By Kota Sucharitha</p>
 
 <label>🌐 Language:</label>
-<select id="lang">
-<option value="te">Telugu</option>
-<option value="hi">Hindi</option>
-<option value="en">English</option>
-<option value="ta">Tamil</option>
+<select id="lang" onchange="changeLang()">
+<option value="te-IN">Telugu</option>
+<option value="hi-IN">Hindi</option>
+<option value="en-IN">English</option>
+<option value="ta-IN">Tamil</option>
 </select>
 
-<button class="mic" id="micBtn" onclick="startVoice()">🎤</button>
-<p id="voiceText" style="text-align:center;color:#666">Tap Mic and Speak - "Book Appointment"</p>
+<div class="step" id="stepText">Step 1: Tap Mic and Say Your Name</div>
+<button class="mic" id="micBtn" onclick="startFullVoiceBooking()">🎤</button>
+<p id="voiceText" style="text-align:center">Tap Mic - App will ask you everything by VOICE</p>
 
-<label>👤 Your Name:</label>
-<input id="name" placeholder="Ex: Sucharitha">
+<label>👤 Name (Auto-filled by Voice):</label>
+<input id="name" placeholder="Will fill by your voice..." readonly>
 
-<label>📱 Phone:</label>
-<input id="phone" placeholder="Ex: 9876543210">
+<label>📱 Phone (Auto-filled by Voice):</label>
+<input id="phone" placeholder="Will fill by your voice..." readonly>
 
-<label>🏥 Hospital:</label>
+<label>🏥 Hospital (Auto-filled by Voice):</label>
 <select id="hospital" onchange="updateFee()">
-<option value="King George Hospital|Maharanipeta, Vizag|0">King George Hospital - Maharanipeta, Vizag - FREE</option>
-<option value="Apollo Hospital|Seethammadhara, Vizag|500">Apollo Hospital - Seethammadhara, Vizag - Rs.500</option>
-<option value="Care Hospital|Ram Nagar, Vizag|500">Care Hospital - Ram Nagar, Vizag - Rs.500</option>
-<option value="Medicover Hospital|MVP Colony, Vizag|400">Medicover Hospital - MVP Colony, Vizag - Rs.400</option>
-<option value="NRI Hospital|Sangivalasa, Vizag|300">NRI Hospital - Sangivalasa, Vizag - Rs.300</option>
+<option>King George Hospital - Maharanipeta, Vizag - FREE</option>
+<option>Apollo Hospital - Seethammadhara, Vizag - Rs.500</option>
+<option>Care Hospital - Ram Nagar, Vizag - Rs.500</option>
+<option>Medicover Hospital - MVP Colony, Vizag - Rs.400</option>
+<option>NRI Hospital - Sangivalasa, Vizag - Rs.300</option>
 </select>
-<p id="hospitalAddress" style="color:#666">📍 Address: Maharanipeta, Vizag</p>
+<p id="hospitalAddress">📍 Address: Maharanipeta, Vizag</p>
 
-<label>👨‍⚕️ Doctor:</label>
+<label>👨‍⚕️ Doctor (Auto-filled by Voice):</label>
 <select id="doctor">
 <option>Dr. Priya - General</option>
 <option>Dr. Ram - Child Specialist</option>
-<option>Dr. Anitha - Fever / General</option>
+<option>Dr. Anitha - Fever</option>
 <option>Dr. Kumar - Heart</option>
 <option>Dr. Lakshmi - Women Health</option>
 </select>
 
-<label>💰 Doctor Fee:</label>
-<p id="fee" style="font-weight:bold;font-size:18px;color:#2E7D32">Rs. 0 - FREE (Govt Hospital)</p>
+<label>💰 Fee:</label>
+<p id="fee" style="font-weight:bold;color:#2E7D32">Rs. 0 - FREE</p>
 
-<label>📅 Date:</label>
+<label>📅 Date (Say by Voice):</label>
 <input type="date" id="date">
 
-<label>🕐 Time:</label>
-<select id="time">
-<option>9 a.m.</option><option>10 a.m.</option><option>11 a.m.</option>
-<option>12 p.m.</option><option>4 p.m.</option><option>5 p.m.</option>
-</select>
+<label>🕐 Time (Say by Voice):</label>
+<select id="time"><option>9 a.m.</option><option>10 a.m.</option><option>11 a.m.</option><option>12 p.m.</option><option>4 p.m.</option><option>5 p.m.</option></select>
 
-<button class="book" onclick="bookAppointment()">✅ Book Appointment by Voice</button>
-
-<div id="bookingResult" class="hidden"></div>
+<button class="book" onclick="bookAppointment()">✅ Book Appointment</button>
+<div id="bookingResult"></div>
 
 <div style="display:flex;gap:10px">
-<button class="cancel" onclick="cancelAppointment()">❌ Cancel</button>
-<button class="reschedule" onclick="rescheduleAppointment()">🔄 Reschedule</button>
+<button class="cancel" onclick="cancelAppointment()">❌ Cancel - Say "Cancel"</button>
+<button class="reschedule" onclick="rescheduleAppointment()">🔄 Reschedule - Say "Change"</button>
 </div>
 
-<hr>
-<h3>💊 Medicine Reminder</h3>
-<input type="time" id="medTime" value="08:00">
-<input id="medName" placeholder="Medicine Name - Ex: Paracetamol">
-<button onclick="setReminder()" style="background:#FF9800;color:white;border:none">⏰ Set Reminder</button>
+<hr><h3>💊 Medicine Reminder - By Voice</h3>
+<button onclick="voiceMedicine()" style="background:#FF9800;color:white">🎤 Say Medicine Name + Time</button>
 <p id="reminderMsg"></p>
 
-<hr>
-<h3>💡 Daily Health Tip</h3>
-<div class="tip" id="healthTip">🥗 Drink 8 glasses of water daily. Eat fruits and vegetables.</div>
-<button onclick="newTip()" style="background:#FFD54F;border:none">Next Tip ➡️</button>
+<hr><h3>💡 Health Tip</h3>
+<div class="tip" id="healthTip">🥗 Drink 8 glasses of water daily.</div>
+<button onclick="newTip()" style="background:#FFD54F">Next Tip ➡️</button>
 
 <hr>
-<a href="tel:108"><button class="emergency">🚨 EMERGENCY - Call 108</button></a>
-<p style="text-align:center;color:#999;font-size:12px">GitHub: github.com/kotasucharitha04-gif/arogya-vaani<br>Live: arogya-vaani.onrender.com</p>
+<a href="tel:108"><button class="emergency">🚨 EMERGENCY - Say "Emergency" or Tap - Call 108</button></a>
+<p style="text-align:center;font-size:12px;color:#999">github.com/kotasucharitha04-gif/arogya-vaani</p>
 </div>
 
 <script>
-const tips=[
-"🥗 Drink 8 glasses of water daily.",
-"🚶 Walk 30 minutes daily for good health.",
-"😴 Sleep 7-8 hours daily.",
-"🧼 Wash hands before eating.",
-"🍎 Eat 1 fruit daily - Apple keeps doctor away.",
-"🚭 No smoking - Smoking is dangerous for lungs.",
-"💧 Drink boiled water in rainy season.",
-"🧘 Do yoga 15 mins daily."
-];
+const tips=["🥗 Drink 8 glasses water daily.","🚶 Walk 30 mins daily.","😴 Sleep 7-8 hours.","🧼 Wash hands before eating.","🍎 Eat 1 fruit daily.","🚭 No smoking.","💧 Drink boiled water.","🧘 Yoga 15 mins daily."];
 let tipIndex=0;
+let currentStep=0;
+let lang='te-IN';
+
+function changeLang(){lang=document.getElementById('lang').value;}
 function newTip(){tipIndex=(tipIndex+1)%tips.length;document.getElementById('healthTip').innerText=tips[tipIndex];}
-
 function updateFee(){
-let h=document.getElementById('hospital').value.split('|');
-document.getElementById('hospitalAddress').innerText="📍 Address: "+h[1];
-document.getElementById('fee').innerText="Rs. "+h[2]+(h[2]=="0"?" - FREE (Govt Hospital)":"");
+let h=document.getElementById('hospital').value;
+if(h.includes('King George')){document.getElementById('hospitalAddress').innerText="📍 Address: Maharanipeta, Vizag";document.getElementById('fee').innerText="Rs. 0 - FREE";}
+if(h.includes('Apollo')){document.getElementById('hospitalAddress').innerText="📍 Address: Seethammadhara, Vizag";document.getElementById('fee').innerText="Rs. 500";}
+if(h.includes('Care')){document.getElementById('hospitalAddress').innerText="📍 Address: Ram Nagar, Vizag";document.getElementById('fee').innerText="Rs. 500";}
+if(h.includes('Medicover')){document.getElementById('hospitalAddress').innerText="📍 Address: MVP Colony, Vizag";document.getElementById('fee').innerText="Rs. 400";}
+if(h.includes('NRI')){document.getElementById('hospitalAddress').innerText="📍 Address: Sangivalasa, Vizag";document.getElementById('fee').innerText="Rs. 300";}
 }
-
+function speak(text){
+return new Promise(res=>{
+let u=new SpeechSynthesisUtterance(text);u.lang=lang;u.onend=res;speechSynthesis.speak(u);
+setTimeout(res,4000);
+});
+}
+function listen(){
+return new Promise(res=>{
+try{
+let rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+rec.lang=lang;rec.interimResults=false;
+rec.onresult=(e)=>res(e.results[0][0].transcript);
+rec.onerror=()=>res("");
+rec.start();
+}catch(e){res("");}
+});
+}
+async function startFullVoiceBooking(){
+let btn=document.getElementById('micBtn');btn.classList.add('listening');
+let steps=[
+{key:'name',q:'What is your name? Please speak your name.',label:'Step 1: Your Name? Speak Now...'},
+{key:'phone',q:'What is your phone number? Please speak your number.',label:'Step 2: Your Phone Number? Speak Now...'},
+{key:'hospital',q:'Which hospital? Say Apollo, Care, King George, Medicover or NRI.',label:'Step 3: Which Hospital? Say Apollo, Care...'},
+{key:'doctor',q:'Which doctor? Say Priya, Ram, Anitha, Kumar or Lakshmi.',label:'Step 4: Which Doctor? Say Name...'},
+{key:'date',q:'Which date? Say like 11 December.',label:'Step 5: Which Date? Say Date...'},
+{key:'time',q:'Which time? Say 9 a m, 10 a m, 11 a m.',label:'Step 6: Which Time? Say Time...'}
+];
+for(let s of steps){
+document.getElementById('stepText').innerText=s.label;
+document.getElementById('voiceText').innerText="🎤 Listening... "+s.label;
+await speak(s.q);
+let ans=await listen();
+document.getElementById('voiceText').innerText="You said: "+ans;
+if(s.key==='name') document.getElementById('name').value=ans;
+if(s.key==='phone') document.getElementById('phone').value=ans.replace(/[^0-9]/g,'');
+if(s.key==='hospital'){
+let h=document.getElementById('hospital');
+for(let i=0;i<h.options.length;i++){if(ans.toLowerCase().includes(h.options[i].text.toLowerCase().split(' ')[0].toLowerCase())) h.selectedIndex=i;}
+updateFee();
+}
+if(s.key==='doctor'){
+let d=document.getElementById('doctor');
+for(let i=0;i<d.options.length;i++){if(ans.toLowerCase().includes(d.options[i].text.toLowerCase().split(' ')[1].toLowerCase())) d.selectedIndex=i;}
+}
+if(s.key==='time'){
+let t=document.getElementById('time');
+for(let i=0;i<t.options.length;i++){if(ans.includes('9')) t.selectedIndex=0; if(ans.includes('10')) t.selectedIndex=1; if(ans.includes('11')) t.selectedIndex=2;}
+}
+if(s.key==='date'){
+// Simple: if user says 11, set date to 11 Dec 2026
+let num=ans.match(/\d+/); if(num) document.getElementById('date').value="2026-12-"+num[0].padStart(2,'0');
+}
+}
+btn.classList.remove('listening');
+document.getElementById('stepText').innerText="✅ All Details Filled By Voice! Now Booking...";
+bookAppointment();
+}
 function bookAppointment(){
 let name=document.getElementById('name').value||"Sucharitha";
 let phone=document.getElementById('phone').value||"9876543210";
-let h=document.getElementById('hospital').value.split('|');
+let hosp=document.getElementById('hospital').value;
 let doctor=document.getElementById('doctor').value;
 let date=document.getElementById('date').value||"2026-12-11";
 let time=document.getElementById('time').value;
+let fee=document.getElementById('fee').innerText;
 let box=document.getElementById('bookingResult');
-box.classList.remove('hidden');
-box.innerHTML=`<h3>✅ Appointment Booked!</h3>
-<b>👤 Name:</b> ${name}<br>
-<b>📱 Phone:</b> ${phone}<br>
-<b>🏥 Hospital:</b> ${h[0]}<br>
-<b>📍 Address:</b> ${h[1]}<br>
-<b>👨‍⚕️ Doctor:</b> ${doctor}<br>
-<b>💰 Fee:</b> Rs. ${h[2]}<br>
-<b>📅 Date:</b> ${date}<br>
-<b>🕐 Time:</b> ${time}<br><br>
-<p>📩 SMS will be sent to ${phone}</p>`;
-speak("Appointment booked at "+h[0]+" with "+doctor+" on "+date+" at "+time);
+box.className="appointment";
+box.innerHTML=`<h3>✅ Appointment Booked By VOICE!</h3>
+<b>👤 Name:</b> ${name}<br><b>📱 Phone:</b> ${phone}<br>
+<b>🏥 Hospital:</b> ${hosp}<br><b>📍 Address:</b> ${document.getElementById('hospitalAddress').innerText}<br>
+<b>👨‍⚕️ Doctor:</b> ${doctor}<br><b>💰 Fee:</b> ${fee}<br>
+<b>📅 Date:</b> ${date}<br><b>🕐 Time:</b> ${time}`;
+speak("Appointment booked at "+hosp+" with "+doctor+" on "+date);
 }
-
 function cancelAppointment(){
-let box=document.getElementById('bookingResult');
-box.classList.remove('hidden');
-box.innerHTML="<h3>❌ Appointment Cancelled</h3><p>Your appointment is cancelled. Money will be refunded.</p>";
+document.getElementById('bookingResult').innerHTML="<h3>❌ Cancelled By Voice</h3><p>Appointment cancelled.</p>";
 speak("Appointment cancelled");
 }
 function rescheduleAppointment(){
-let box=document.getElementById('bookingResult');
-box.classList.remove('hidden');
-box.innerHTML="<h3>🔄 Reschedule</h3><p>Please select new Date and Time above and click Book again.</p>";
-speak("Please select new date and time");
+document.getElementById('bookingResult').innerHTML="<h3>🔄 Reschedule</h3><p>Tap Mic again and say new date and time.</p>";
+speak("Please say new date and time");
 }
-function setReminder(){
-let t=document.getElementById('medTime').value;
-let m=document.getElementById('medName').value||"Medicine";
-document.getElementById('reminderMsg').innerText="✅ Reminder Set: "+m+" at "+t+" daily!";
-speak("Medicine reminder set for "+m);
-}
-function speak(text){
-try{let u=new SpeechSynthesisUtterance(text);u.lang='te-IN';speechSynthesis.speak(u);}catch(e){}
-}
-function startVoice(){
-let btn=document.getElementById('micBtn');
-btn.classList.add('listening');
-document.getElementById('voiceText').innerText="🎤 Listening... Say Book Appointment";
-try{
-let rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
-rec.lang='te-IN';
-rec.onresult=(e)=>{
-let txt=e.results[0][0].transcript;
-document.getElementById('voiceText').innerText="You said: "+txt;
-if(txt.toLowerCase().includes('book')||txt.includes('appointment')) bookAppointment();
-else speak("I heard "+txt);
-btn.classList.remove('listening');
-};
-rec.start();
-}catch(e){alert("Voice not supported in this browser. Please use Chrome.");btn.classList.remove('listening');}
+async function voiceMedicine(){
+await speak("Which medicine? Say medicine name and time.");
+let ans=await listen();
+document.getElementById('reminderMsg').innerText="✅ Reminder Set By Voice: "+ans;
+speak("Medicine reminder set for "+ans);
 }
 </script>
 </body>
